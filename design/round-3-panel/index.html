@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Full panel options</title>
+<meta name="claude:search" content="An interactive mock-up that compares three layouts for a French game lookup tool: one side panel, a small card with tabs, and a full study screen. The viewer selects French words in a frozen fantasy game picture, reads the meaning in Spanish, hears the phrase, plays recorded speaking attempts with a score, asks a question and manages a list of saved words. Also known as a vocabulary overlay or language study prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Alegreya:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1716);--ink:light-dark(#14211f,#eaf2ef);--soft:light-dark(#4d5f5b,#a9bcb6);--line:light-dark(#cfdad6,#2b3d39);--deep:#123f42;--red:#c8402b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #ff9d86;outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{padding-block:24px 18px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800}
+h2{font-size:19px;line-height:1.2;margin:0 0 2px}
+p{margin:0;max-width:68ch}
+.band{background:var(--deep);color:#f1f7f5;padding-block:16px 22px}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.pick button{border:2px solid #4b7c7d;background:none;border-radius:8px;min-height:48px;padding:8px 12px;text-align:left;line-height:1.2;font-weight:700}
+.pick button[aria-pressed=true]{background:#f1f7f5;color:#123f42;border-color:#f1f7f5}
+.pick small{display:block;font-size:15px;font-weight:500}
+#stage{position:relative;display:grid;gap:12px;min-height:700px;padding:14px;overflow:hidden;border-radius:6px;background:#efb08a}
+#stage>svg{position:absolute;inset:0;width:100%;height:100%}
+#veil{position:absolute;inset:0;background:#06201f;opacity:0}
+.frozen #veil{opacity:.5}.frozen.c #veil{opacity:.8}
+#game{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+#ui{position:relative;z-index:1;color:#14211f}#find{flex:none}
+.a.frozen{grid-template-columns:minmax(0,1fr) 410px}
+.b.frozen #ui{position:absolute;right:14px;top:14px;width:370px}
+.c.frozen{grid-template-rows:1fr auto}.c.frozen #ui{order:-1}.c #hint{display:none}
+#hint{align-self:start;background:#0b2425e6;color:#fff;border-radius:6px;padding:8px 12px;font-size:16px;max-width:330px}
+#talk{background:#1b1512f0;color:#f7ebdc;border:2px solid #b98d5f;border-radius:4px;padding:12px 18px 14px;font:500 clamp(20px,2.1vw,25px)/1.5 Alegreya,Georgia,serif}
+#talk b{display:block;font-size:17px;color:#f0b98c}
+.w{background:none;border:0;padding:1px 3px;font:inherit;border-radius:3px;text-align:left}
+.frozen .w{outline:1.5px solid #8fd6d0;margin-inline:2px}.frozen .w:hover{background:#ffffff2e}
+.frozen .w.on{background:#f1f7f5;color:#14211f}
+.sheet{background:#fbfdfc;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.a .sheet{height:100%}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:12px;height:100%}
+.tabs{display:flex;gap:4px;border-bottom:1.5px solid #cfdad6}
+.tabs button{flex:1;background:none;border:0;border-bottom:4px solid transparent;min-height:44px;padding:4px;font-weight:700;font-size:16px;color:#4d5f5b}
+.tabs button[aria-pressed=true]{color:#123f42;border-color:#123f42}
+h3{margin:0;font:700 26px/1.2 Alegreya,Georgia,serif}h4{margin:0;font-size:18px;line-height:1.2}
+.dim{color:#4d5f5b;font-size:15px;line-height:1.35}
+.here{font-size:20px;line-height:1.3;font-weight:700}
+.why,.ans{font-size:16px;line-height:1.4}
+.warn{font-size:15px;line-height:1.35;color:#9a2a18;font-weight:700}
+.part{border-top:1px solid #cfdad6;padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1.5px solid #4b7c7d;background:none;border-radius:6px;min-height:44px;padding:6px 14px;font-weight:700;font-size:16px}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}.btn.on{background:#123f42;border-color:#123f42;color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.num{font-size:48px;line-height:1;font-weight:800}.num small{font-size:18px;font-weight:500;color:#4d5f5b}
+.ws{display:flex;gap:8px;font:700 21px/1.2 Alegreya,Georgia,serif}.ws span{padding:3px 9px;border-radius:5px}.ws small{display:block;font:700 15px/1.2 "Alegreya Sans",sans-serif}
+.ok{background:#cfe9f5;color:#0b3a50}.mid{background:#ffe3b0;color:#5a3a00}.bad{background:#f7c9bf;color:#6d1a0c}
+form{display:flex;gap:8px}input[type=text],input[type=search]{flex:1;width:100%;min-height:44px;border:1.5px solid #4b7c7d;border-radius:6px;background:#fff;color:#14211f;padding:6px 10px;font-size:16px}
+#rows{display:flex;flex-direction:column;max-height:430px;overflow:auto}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-bottom:1px solid #cfdad6;padding-block:6px}
+.it>button:first-child{background:none;border:0;text-align:left;padding:2px 0;line-height:1.25;min-height:44px}
+.it b{font:700 19px/1.2 Alegreya,Georgia,serif;display:block}
+.sc{border-radius:5px;padding:2px 8px;font-weight:700}
+.x{background:none;border:0;min-width:44px;min-height:44px;font-size:15px;text-decoration:underline;color:#4d5f5b}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px}
+.ctl label{display:flex;gap:8px;align-items:center;min-height:44px}.ctl input{width:20px;height:20px;accent-color:var(--red)}
+kbd{font:700 15px/1 "Alegreya Sans",sans-serif;border:1.5px solid currentColor;border-radius:4px;padding:1px 6px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding-block:24px}
+footer{border-top:1px solid var(--line);padding-block:16px 32px;color:var(--soft);font-size:16px}
+@media(max-width:900px){.a.frozen,.cols{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr);gap:12px}.a.frozen #game{min-height:280px}#rows{max-height:260px}}
+@media(max-width:760px){.b.frozen #ui{position:relative;right:auto;top:auto;width:100%}.pick small{display:none}#stage{min-height:0;padding:10px}#game{min-height:300px}}
+</style>
+</head>
+<body>
+<header class="wrap"><h1>Which panel do you want?</h1><p>Choose A, B or C. Then select words in the French dialogue, and use each button as you would in a game.</p></header>
+<div class="band"><div class="wrap">
+<div class="pick" id="pick"></div>
+<div id="stage">
+<svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e98f6c"/><stop offset="1" stop-color="#f9d9ac"/></linearGradient></defs>
+<rect width="1200" height="700" fill="url(#sky)"/><circle cx="700" cy="170" r="58" fill="#fff0cf"/>
+<path d="M0 330Q150 190 290 280T560 230T830 310T1200 200V700H0Z" fill="#b9857a"/><path d="M0 400Q210 290 400 380T800 350T1200 320V700H0Z" fill="#5f7d7c"/>
+<rect y="520" width="1200" height="180" fill="#3c4a4a"/>
+<path d="M150 530V210H166V530ZM530 530V210H546V530Z" fill="#4a2f22"/><path d="M120 220L170 130H526L576 220Z" fill="#c8402b"/><path d="M221 130H272L258 220H196ZM323 130H374L380 220H318ZM425 130H476L502 220H440Z" fill="#f4dfbf"/>
+<path d="M290 450Q284 330 316 300Q326 280 346 280Q368 280 376 300Q408 330 402 450Z" fill="#2f5d62"/><path d="M360 284Q406 330 402 450H368Q378 350 360 284Z" fill="#1f4347"/><circle cx="346" cy="262" r="27" fill="#d9a07c"/><path d="M322 268Q346 320 370 268Q360 282 346 280Q332 282 322 268Z" fill="#2b2320"/><path d="M312 250Q346 206 380 250Z" fill="#7c2b22"/>
+<path d="M130 430H566V462H130Z" fill="#8a5a3b"/><path d="M144 462H552V540H144Z" fill="#6a432c"/>
+<path d="M200 418L410 408L428 414L410 420L200 424Z" fill="#e6ecea"/><path d="M192 402H202V438H192ZM160 416H194V425H160Z" fill="#d8a648"/><g fill="#e9b949"><circle cx="470" cy="424" r="9"/><circle cx="488" cy="424" r="9"/><circle cx="479" cy="412" r="9"/></g>
+</svg>
+<div id="veil"></div>
+<div id="game"><div id="hint"></div><div id="talk" lang="fr"></div></div>
+<div id="ui"></div>
+</div>
+<div class="ctl"><button class="btn go" id="key"></button><label for="limit"><input type="checkbox" id="limit">Claude limit reached</label><label for="anki"><input type="checkbox" id="anki">Anki is installed</label></div>
+</div></div>
+<main class="wrap"><section class="facts" id="facts" aria-live="polite"></section></main>
+<footer><div class="wrap"><p>This is a mock-up. The dialogue, the saved words and their scores are samples, and the answers are prepared. The three attempts for « Marché conclu » are computer voices with scores from a real test. This page cannot use your microphone.</p></div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const G='Les Marches de Brume',S1=['Dix pièces d’or et l’épée est à toi. Marché conclu ?','Diez monedas de oro y la espada es tuya. ¿Trato hecho?'],S2=['Baisse la tête, étranger. Le gardien en veut à tous ceux qui ne paient pas le péage.','Agacha la cabeza, forastero. El guardián les tiene rencor a todos los que no pagan el peaje.'];
+// word: French, dictionary, meaning here, why, sound, sentence, example, formality
+const W={
+piece:['Dix pièces d’or','diez + moneda; pieza; habitación + oro','diez monedas de oro','Aquí «pièce» es una moneda. En una casa, «pièce» es una habitación.','piece',S1,'« Il me reste deux pièces. » Me quedan dos monedas.','Es neutro. Sirve en cualquier situación.'],
+epee:['l’épée','espada','la espada','Es el arma que te vende el comerciante. Es femenino, como en español.','epee',S1,'« Range ton épée. » Guarda tu espada.','Es neutro. Sirve en cualquier situación.'],
+toi:['est à toi','ser + a + ti','es tuya','«Être à» y una persona indican de quién es algo.','toi',S1,'« Ce livre est à moi. » Este libro es mío.','Es informal: te trata de tú. Con «vous» sería «est à vous».'],
+deal:['Marché conclu','mercado; trato + concluido','trato hecho','Es una expresión fija para cerrar una venta. Aquí «marché» es un trato, no un mercado.','deal-fr_denise',S1,'« Marché conclu ! On part demain. » ¡Trato hecho! Salimos mañana.','Es neutro. Sirve en una tienda y también entre amigos.'],
+vouloir:['en vouloir à','en + querer + a','tenerle rencor a','Es un modismo. No significa «querer».','vouloir',S2,'« Tu m’en veux ? » ¿Estás enojado conmigo?','Es neutro y muy común al hablar.'],
+peage:['le péage','peaje','el peaje','Es el dinero para cruzar el puente.','peage',S2,'« Le péage coûte cinq euros. » El peaje cuesta cinco euros.','Es neutro. Sirve en cualquier situación.'],
+etranger:['étranger','extranjero; desconocido','forastero','Así le habla un local a alguien que viene de fuera.','etranger',S2,'« Il vit à l’étranger. » Vive en el extranjero.','Como saludo, suena brusco y literario.'],
+tete:['baisser la tête','bajar + la + cabeza','agachar la cabeza','Aquí es un consejo: no llames la atención.','tete',S2,'« Il baisse la tête. » Agacha la cabeza.','Es neutro. Sirve en cualquier situación.']};
+const T=[{f:'deal-es_lorenzo',s:67,w:[50,83],tip:'La «ch» francesa suena como «sh»: «marshé». Se oyó una «k».'},{f:'deal-es_dalia',s:75,w:[67,83],tip:'La «ch» francesa suena como «sh»: «marshé». Se oyó una «t».'},{f:'deal-fr_henri',s:100,w:[100,100],tip:'Todos los sonidos son correctos.'}];
+const V={a:['A: One side panel','Recommended. All in one column.','You see all of it at once: meaning, sound, score and questions. The merchant and the dialogue stay visible.','Nothing is behind a tab, except the saved words.','It covers about one third of the picture. After a score and an answer, the column is long.'],
+b:['B: Small card with tabs','Covers the least of the game.','You see one thing at a time: the meaning, your speaking, a question or your words.','It leaves most of the picture free. It is good for a quick look.','You select a tab each time you want to speak or ask. You cannot see the meaning and your score together.'],
+c:['C: Full study screen','The most room. It hides the game.','Your words are on the left, the meaning is in the middle, and your speaking is on the right.','Good for a long stop, and to practise old words without a second window.','The picture is almost hidden. It is too much for one quick word.']};
+let S={v:'a',on:true,sel:'deal',tab:'mean',t:0,ask:[],q:'',limit:false,anki:false,saved:[['vouloir',71],['peage',88],['etranger',94],['tete',79]]},busy=false,timer,au;
+const cls=n=>n>=90?'ok':n>=70?'mid':'bad',has=k=>S.saved.some(x=>x[0]===k);
+const play=f=>{au?.pause();au=new Audio(f+'.mp3');au.play().catch(()=>{})};
+const btn=(id,t,c='',x='')=>`<button class="btn ${c}" id="${id}" ${x}>${t}</button>`;
+const head=()=>{const w=W[S.sel];return `<div><h3 lang="fr">${w[0]}</h3><div class="dim" lang="es">${w[1]}</div></div>`};
+const mean=()=>{const w=W[S.sel];return S.limit?`<div class="warn">Your Claude limit is reached. This is the offline dictionary only. You can still hear and say the phrase.</div>`:busy?'<div class="dim">Claude reads the sentence…</div>':`<div lang="es"><div class="here">${w[2]}</div><div class="why">${w[3]}</div></div><div class="part" style="gap:2px"><div class="why" lang="fr">${w[5][0]}</div><div class="dim" lang="es">${w[5][1]}</div></div>`};
+const save=()=>btn('save',has(S.sel)?'Saved':'Save word',has(S.sel)?'on':'');
+const speak=()=>{const t=T[S.t-1];return `<div class="row">${btn('hear','Hear it')}${btn('hearall','Hear the sentence')}${btn('say',S.t&&S.sel==='deal'?'Say it again':'Say it','go',S.sel==='deal'?'':'disabled')}</div>`+(S.sel!=='deal'?'<div class="dim">Only « Marché conclu » has recorded attempts in this mock-up.</div>':t?`<div class="row" style="gap:16px"><div class="num">${t.s}<small> / 100</small></div><div class="ws" lang="fr">${['Marché','conclu'].map((x,i)=>`<span class="${cls(t.w[i])}">${x}<small>${t.w[i]}</small></span>`).join('')}</div></div><div class="why" lang="es">${t.tip}</div>`:'<div class="dim">Say the phrase to get a score.</div>')};
+const ask=()=>S.limit?'<div class="dim">Questions need Claude. They come back when your limit resets.</div>':`${S.ask.map(a=>`<div class="ans"><b>${esc(a[0])}</b><br><span lang="es">${a[1]}</span></div>`).join('')}<div class="row">${btn('ex','Another example')}${btn('formal','Is it formal?')}</div><form id="askf"><input type="text" id="askt" aria-label="Ask Claude about this phrase" placeholder="Ask about this phrase"><button class="btn" id="askb">Ask</button></form>`;
+const rows=()=>S.saved.filter(([k])=>(W[k][0]+W[k][2]).toLowerCase().includes(S.q.toLowerCase())).sort((a,b)=>(a[1]??-1)-(b[1]??-1)).map(([k,s])=>`<div class="it"><button id="open-${k}" data-open="${k}"><b lang="fr">${W[k][0]}</b><span class="dim" lang="es">${W[k][2]}</span></button><span class="sc ${s==null?'dim':cls(s)}">${s??'Not said'}</span><button class="x" id="del-${k}" data-del="${k}" aria-label="Remove ${W[k][0]}">Remove</button></div>`).join('')||`<p class="dim" style="padding-block:14px">${S.saved.length?'No saved word matches.':'You have no saved words. Select a word, then select “Save word”.'}</p>`;
+const list=()=>`<div><h4>Saved words: ${S.saved.length}</h4><div class="dim">${G}. The lowest scores are first.</div></div><input type="search" id="find" aria-label="Find a saved word" placeholder="Find a word" value="${esc(S.q)}"><div id="rows">${rows()}</div><div class="dim">${S.anki?'New words go to Anki automatically.':'Anki is not installed. Your words stay in this app.'}</div>`;
+const tabs=a=>`<div class="tabs">${a.map(([k,t])=>`<button id="tab-${k}" data-tab="${k}" aria-pressed="${S.tab===k}">${t}</button>`).join('')}</div>`;
+const sheet=h=>`<div class="sheet">${h}</div>`,part=h=>`<div class="part">${h}</div>`,none='<p>Select a word in the dialogue.</p>';
+function ui(){
+if(!S.on)return '';
+const w=S.sel;
+if(S.v==='a'){if(S.tab!=='list')S.tab='mean';return sheet(tabs([['mean','Word'],['list',`Saved words (${S.saved.length})`]])+(S.tab==='list'?list():w?head()+mean()+part(speak())+part(ask())+part(`<div class="row">${save()}</div>`):none))}
+if(S.v==='b')return sheet(tabs([['mean','Meaning'],['speak','Speak'],['ask','Ask'],['list','Saved']])+(S.tab==='list'?list():!w?none:head()+(S.tab==='speak'?speak():S.tab==='ask'?ask():mean()+`<div class="row">${btn('hear','Hear it')}${save()}</div>`)));
+return `<div class="cols">${sheet(list())}${sheet(w?head()+mean()+`<div class="row">${save()}</div>`+part('<h4>Ask Claude</h4>'+ask()):none)}${sheet('<h4>Your pronunciation</h4>'+(w?speak():none))}</div>`}
+function draw(){
+const f=document.activeElement?.id;
+$('pick').innerHTML=Object.keys(V).map(k=>`<button id="v-${k}" data-v="${k}" aria-pressed="${k===S.v}">${V[k][0]}<small>${V[k][1]}</small></button>`).join('');
+$('stage').className=S.v+(S.on?' frozen':'');
+$('hint').innerHTML=S.on?'The picture is frozen. <kbd>Esc</kbd> returns to the game.':'The game runs. <kbd>F8</kbd> freezes the picture.';
+$('key').textContent=S.on?'Return to the game (Esc)':'Freeze the picture (F8)';
+$('talk').innerHTML='<b>Le marchand</b>'+[['piece','Dix pièces d’or'],0,['epee','l’épée'],['toi','est à toi.'],['deal','Marché conclu ?']].map(x=>x?`<button class="w${S.on&&S.sel===x[0]?' on':''}" id="w-${x[0]}" data-w="${x[0]}">${x[1]}</button>`:'et').join(' ');
+$('ui').innerHTML=ui();$('limit').checked=S.limit;$('anki').checked=S.anki;
+$('facts').innerHTML=['What you see','Why choose it','What it costs you'].map((h,i)=>`<div><h2>${h}</h2><p>${V[S.v][i+2]}</p></div>`).join('');
+if(f&&f!==document.activeElement?.id)$(f)?.focus({preventScroll:true});
+}
+function pick(k,wait){S.sel=k;S.t=0;S.ask=[];S.on=true;if(S.tab==='list')S.tab='mean';clearTimeout(timer);busy=wait;if(wait)timer=setTimeout(()=>{busy=false;draw()},2300);draw()}
+function freeze(on){S.on=on;S.sel=null;S.t=0;S.ask=[];S.tab='mean';clearTimeout(timer);busy=false;au?.pause();draw()}
+const add=(q,a)=>{S.ask=[[q,a]];draw()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,w=W[S.sel];
+if(d.v){S.v=d.v;S.on=true;S.sel??='deal';draw()}
+else if(d.w){if(S.on)pick(d.w,true)}
+else if(d.open)pick(d.open,false);
+else if(d.del){S.saved=S.saved.filter(x=>x[0]!==d.del);draw()}
+else if(d.tab){S.tab=d.tab;draw()}
+else if(b.id==='key')freeze(!S.on);
+else if(b.id==='save'){S.saved=has(S.sel)?S.saved.filter(x=>x[0]!==S.sel):[...S.saved,[S.sel,S.t?T[S.t-1].s:null]];draw()}
+else if(b.id==='hear')play(w[4]);
+else if(b.id==='hearall')play(w[5]===S1?'phrase':'line-fr_denise');
+else if(b.id==='say'){S.t=S.t%3+1;const s=T[S.t-1].s;S.saved=S.saved.map(x=>x[0]==='deal'?['deal',Math.max(x[1]??0,s)]:x);play(T[S.t-1].f);draw()}
+else if(b.id==='ex')add('Another example',w[6]);
+else if(b.id==='formal')add('Is it formal?',w[7])});
+document.addEventListener('submit',e=>{e.preventDefault();const q=$('askt').value.trim();if(q)add(q,'En la aplicación, Claude responde aquí. Esta maqueta solo tiene las dos respuestas preparadas.')});
+document.addEventListener('input',e=>{if(e.target.id==='find'){S.q=e.target.value;$('rows').innerHTML=rows()}});
+document.addEventListener('change',e=>{if(e.target.id==='limit'||e.target.id==='anki'){S[e.target.id]=e.target.checked;draw()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.on)freeze(false);else if(e.key==='F8'){e.preventDefault();if(!S.on)freeze(true)}});
+const hot=window.claude?.hot,start=d=>{if(d?.v)S=d;draw()};
+hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
