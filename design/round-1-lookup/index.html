@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Game lookup options</title>
+<meta name="claude:search" content="An interactive mock-up that compares three ways to look up a word inside a game: a card beside the word, a frozen screen with clickable words, and a companion window on a second monitor. The viewer switches between A, B and C, picks words in a fantasy dialogue scene and sees an explanation in Spanish. Also known as a screen translator or game dictionary overlay prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Alegreya:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1716);--ink:light-dark(#14211f,#eaf2ef);--soft:light-dark(#4d5f5b,#a9bcb6);--line:light-dark(#cfdad6,#2b3d39);--deep:#123f42;--red:#c8402b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #ffb9a8;outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{padding-block:24px 18px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800}
+h2{font-size:24px;line-height:1.15;margin:0 0 8px}
+p{margin:0;max-width:68ch}
+.band{background:var(--deep);color:#f1f7f5;padding-block:16px 22px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.tabs button{border:2px solid #4b7c7d;background:none;border-radius:8px;min-height:48px;padding:8px 12px;text-align:left;line-height:1.2;font-weight:700}
+.tabs button[aria-selected=true]{background:#f1f7f5;color:#123f42;border-color:#f1f7f5}
+.tabs small{display:block;font-size:14px;font-weight:500}
+.desk{display:grid;gap:14px}
+.desk.c{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+#stage{position:relative;display:flex;flex-direction:column;gap:12px;min-height:560px;aspect-ratio:16/9;width:100%;padding:14px;overflow:hidden;border-radius:6px;background:#efb08a}
+.desk.c #stage{aspect-ratio:auto}
+#stage>svg{position:absolute;inset:0;width:100%;height:100%}
+.fog{animation:drift 9s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateX(-60px)}to{transform:translateX(90px)}}
+.frozen .fog{animation-play-state:paused}
+#veil{position:absolute;inset:0;background:#06201f;opacity:0;transition:opacity .15s;pointer-events:none}
+.frozen #veil{opacity:.5}
+#area{flex:1;position:relative;min-height:0}
+#talk{position:relative;background:#1b1512f0;color:#f7ebdc;border:2px solid #b98d5f;border-radius:4px;padding:12px 18px 14px;font:500 clamp(19px,2.1vw,25px)/1.5 Alegreya,Georgia,serif}
+#talk b{display:block;font-size:17px;color:#f0b98c}
+.w{background:none;border:0;padding:1px 2px;margin:0;font:inherit;border-radius:3px;display:inline;text-align:left}
+#talk .w:hover,.log .w:hover{background:#ffffff2e}
+.frozen #talk .w{outline:1.5px solid #8fd6d0;outline-offset:-1px;margin-inline:2px}
+.w.on{background:#f1f7f5!important;color:#14211f}
+.pop{position:absolute;background:#fbfdfc;color:#14211f;border-radius:8px;box-shadow:0 8px 28px #0008;padding:14px 16px;max-height:100%;overflow:auto}
+.card{bottom:0;width:min(350px,100%)}
+.panel{right:0;top:0;width:min(430px,100%)}
+.pop h3,.side h3{margin:0;font:700 23px/1.2 Alegreya,Georgia,serif}
+.dic{color:#4d5f5b;font-size:15px}
+.here{margin-top:8px;font-size:19px;line-height:1.35;font-weight:700;min-height:26px}
+.why{margin-top:6px;font-size:16px}
+.tr{margin-top:8px;padding-top:8px;border-top:1px solid #cfdad6;font-size:16px}
+.warn{margin-top:8px;font-size:15px;color:#9a2a18;font-weight:700}
+.wait{color:#4d5f5b;font-weight:500;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.b{border:1.5px solid #4b7c7d;background:none;border-radius:6px;min-height:44px;padding:6px 14px;font-weight:700;font-size:16px}
+.b.go{background:var(--red);border-color:var(--red);color:#fff}
+.side{background:#fbfdfc;color:#14211f;border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-height:420px}
+.log p{padding:7px 0;border-bottom:1px solid #cfdad6;line-height:1.4}
+.log span{display:block;color:#4d5f5b;font-size:16px}
+.log .w:hover{background:#d4e8e4}.side .w.on{background:#123f42!important;color:#fff}
+.hint{position:absolute;left:0;top:0;background:#0b2425e6;color:#fff;border-radius:6px;padding:8px 12px;font-size:16px;max-width:min(420px,100%)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px}
+.ctl label{display:flex;gap:8px;align-items:center;min-height:44px}
+.ctl input{width:20px;height:20px;accent-color:var(--red)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding-block:24px}
+.facts h2{font-size:19px;margin-bottom:2px}
+footer{border-top:1px solid var(--line);padding-block:16px 32px;color:var(--soft);font-size:16px}
+@media(max-width:860px){.desk.c{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr);gap:12px}}
+@media(max-width:560px){.tabs small{display:none}#stage{aspect-ratio:auto;min-height:620px}}
+@media(prefers-reduced-motion:reduce){.fog{animation:none}#veil{transition:none}}
+</style>
+</head>
+<body>
+<header class="wrap"><h1>Three ways to look up a word</h1><p>Choose a version, then select words in the dialogue. The language pair here is English to Spanish.</p></header>
+<div class="band"><div class="wrap">
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="desk" id="desk">
+<div id="stage">
+<svg viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e98f6c"/><stop offset="1" stop-color="#f9d9ac"/></linearGradient><linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2a57f"/><stop offset="1" stop-color="#2c6468"/></linearGradient></defs>
+<rect width="1200" height="675" fill="url(#sky)"/><circle cx="820" cy="215" r="62" fill="#fff0cf"/>
+<path d="M0 330Q150 190 290 280T560 230T830 310T1200 200V675H0Z" fill="#b9857a"/>
+<path d="M0 390Q210 270 400 370T800 350T1200 310V675H0Z" fill="#5f7d7c"/>
+<rect y="430" width="1200" height="245" fill="url(#wat)"/>
+<g class="fog" fill="#fbe3c6" opacity=".55"><ellipse cx="330" cy="420" rx="300" ry="17"/><ellipse cx="900" cy="440" rx="340" ry="14"/></g>
+<path d="M0 455H1200V500H1080Q1000 500 990 600H870Q860 500 760 500H640Q560 500 550 600H430Q420 500 330 500H0Z" fill="#3c4a4a"/><path d="M0 447H1200V460H0Z" fill="#718280"/>
+<path d="M880 450V190H1080V450H1030V330Q980 262 930 330V450Z" fill="#34413f"/><path d="M1040 190H1080V450H1040Z" fill="#243130"/>
+<path d="M866 192V150H900V170H930V150H965V170H995V150H1030V170H1060V150H1094V192Z" fill="#3f4e4b"/>
+<path d="M980 150V70" stroke="#241d1a" stroke-width="5"/><path d="M982 72Q1015 60 1045 76T1100 74V112Q1070 124 1042 112T982 114Z" fill="#c8402b"/>
+<path d="M690 450Q684 345 712 318Q720 300 738 300Q758 300 764 318Q794 345 788 450Z" fill="#7c2b22"/><path d="M748 302Q790 340 788 450H758Q764 360 748 302Z" fill="#571c17"/><circle cx="738" cy="290" r="22" fill="#d9a07c"/><path d="M712 288Q714 258 740 258Q766 262 764 290Q740 276 712 288Z" fill="#2b2320"/>
+<path d="M806 452V235" stroke="#2b2320" stroke-width="6"/><path d="M806 205L818 240H794Z" fill="#dfe6e2"/>
+<path d="M0 675V120Q60 160 70 260Q130 270 120 360Q175 400 150 480Q200 560 190 675Z" fill="#173a38"/>
+</svg>
+<div id="veil"></div><div id="area"></div><div id="talk"></div>
+</div>
+<aside class="side" id="side" hidden></aside>
+</div>
+<div class="ctl"><button class="b go" id="key"></button><button class="b" id="next">Next dialogue line</button><label for="limit"><input type="checkbox" id="limit">Show the Claude limit case</label></div>
+</div></div>
+<main class="wrap"><section class="facts" id="facts" aria-live="polite"></section></main>
+<footer><div class="wrap"><p>This is a mock-up with sample dialogue and prepared answers. The wait copies a real test on this computer: three Claude Haiku lookups took 2.1 to 2.9 seconds.</p></div></footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+const E={
+halt:['Halt','alto; detener','¡Alto!','Es una orden formal de un guardia. Suena más antigua que “stop”.'],
+bridge:['The bridge','puente','el puente','Es el puente que tienes delante.'],
+closed:['is closed','cerrado','está cerrado: no se puede cruzar','No hay una puerta cerrada: el guardia prohíbe el paso.'],
+dusk:['after dusk','anochecer; crepúsculo','después del anochecer','“Dusk” es el momento justo después de la puesta de sol.'],
+head:['Keep your head down','mantener + tu + cabeza + abajo','no llames la atención','Es un modismo. El personaje no te pide que bajes la cabeza.'],
+stranger:['stranger','extraño; desconocido; más raro','forastero','Así le habla un local a alguien que viene de fuera.'],
+warden:['The warden','alcaide; guardián; director','el guardián','Aquí es quien controla el puente, no el director de una cárcel.'],
+out:['has it out for','tener + eso + fuera + para','se la tiene jurada a','Es un modismo: quiere perjudicar a alguien por rencor. Las palabras sueltas no lo explican.'],
+who:['anyone who','cualquiera + quien','cualquiera que','Abre la condición: “que no pueda pagar”.'],
+pay:["can't pay",'no poder + pagar','no pueda pagar','En español pide subjuntivo, porque habla de alguien indeterminado.'],
+toll:['the toll','peaje; tañido; costo; número de víctimas','el peaje','Es el dinero para cruzar. “Toll” también es el sonido de una campana, pero aquí no.'],
+unless:['Unless','a menos que','a menos que','Presenta la excepción a la regla anterior.'],
+spare:['you can spare','sobrar; repuesto; perdonar','te sobre','Pide dinero con falsa cortesía: es un soborno.'],
+coin:['a coin or two','una moneda + o + dos','un par de monedas','No es una cantidad exacta. Significa “un poco de dinero”.'],
+course:['of course','por supuesto','claro está','Al final de la frase, suena irónico.']};
+const L=[
+[[['Halt.','halt'],['The bridge','bridge'],['is closed','closed'],['after dusk.','dusk']],'¡Alto! El puente está cerrado después del anochecer.'],
+[[['Keep your head down,','head'],['stranger.','stranger'],['The warden','warden'],['has it out for','out'],['anyone who',"who"],["can't pay",'pay'],['the toll.','toll']],'No llames la atención, forastero. El guardián se la tiene jurada a cualquiera que no pueda pagar el peaje.'],
+[[['Unless','unless'],['you can spare','spare'],['a coin or two,','coin'],['of course.','course']],'A menos que te sobre un par de monedas, claro está.']];
+const M={
+a:['Card beside the word','Smallest interruption','Point at a word and press one key. The game continues.','Games with a visible mouse pointer, and text that stays on screen.','The text can disappear before you read it. It needs a pointer, so it fails in many action games.'],
+b:['Frozen screen','Recommended','Press one key. The app shows a still picture of the game, and you select any word.','All games. It works if the game hides the pointer or the dialogue moves on.','You leave the game for a moment. An online game continues behind the still picture.'],
+c:['Second monitor','Keeps a history','Do nothing. The app reads each new line and lists it on your other monitor.','Story games with much dialogue. You can look up a line after it is gone.','It calls Claude for every line, so it uses more of your plan. You look away from the game.']};
+let m='b',line=1,frozen=true,sel='out',done=true,timer,asked=false;const saved=new Set();
+const words=(n,live)=>L[n][0].map(([t,k])=>`<button class="w${live&&sel===k?' on':''}" data-k="${k}" data-n="${n}">${t}</button>`).join(' ');
+const lineOf=k=>L.findIndex(l=>l[0].some(w=>w[1]===k));
+function body(full){
+ const e=E[sel],lim=$('limit').checked;
+ return `<h3>${e[0]}</h3><div class="dic">Dictionary: ${e[1]}</div>`+
+ (lim?`<div class="warn">Your Claude limit is reached. This is the offline dictionary answer only.</div>`:
+ !done?`<div class="here wait">Claude reads the sentence…</div>`:
+ `<div class="here">${e[2]}</div><div class="why">${e[3]}</div>${full?`<div class="tr">${L[lineOf(sel)][1]}</div>`:''}`)+
+ (full&&done&&!lim?(asked?`<div class="tr"><b>Give me another example</b><br>${ex()}</div>`:''):'')+
+ `<div class="row"><button class="b" data-do="save">${saved.has(sel)?'Saved':'Save word'}</button>${full&&done&&!lim&&!asked?'<button class="b" data-do="ask">Give me another example</button>':''}${m==='a'?'<button class="b" data-do="close">Close</button>':''}</div>`;
+}
+const ex=()=>sel==='out'?'“My boss has it out for me.” Mi jefe me la tiene jurada.':sel==='toll'?'“The toll is five dollars.” El peaje cuesta cinco dólares.':'The real app writes a new example here. This mock-up has examples for “has it out for” and “the toll”.';
+function draw(){
+ $('tabs').innerHTML=Object.keys(M).map(k=>`<button role="tab" id="tab-${k}" aria-selected="${k===m}" data-m="${k}">${k.toUpperCase()}: ${M[k][0]}<small>${M[k][1]}</small></button>`).join('');
+ $('facts').innerHTML=[['How it starts',M[m][2]],['Best for',M[m][3]],['What it costs you',M[m][4]]].map(f=>`<div><h2>${f[0]}</h2><p>${f[1]}</p></div>`).join('');
+ $('desk').className=m==='c'?'desk c':'desk';$('stage').classList.toggle('frozen',m==='b'&&frozen);
+ $('talk').innerHTML='<b>Bridge guard</b>'+(m==='c'?L[line][0].map(w=>w[0]).join(' '):words(line,m==='a'||frozen));
+ $('key').hidden=m!=='b';$('key').textContent=frozen?'Return to the game':'Press the lookup key';
+ const a=$('area');
+ if(m==='a'){a.innerHTML=sel?`<div class="pop card">${body(false)}</div>`:'<div class="hint">Select a word. In the real app, you point at it and press the key.</div>';
+  const c=a.querySelector('.card'),w=$('talk').querySelector('.on');if(c&&w)c.style.left=Math.max(0,Math.min(w.getBoundingClientRect().left-a.getBoundingClientRect().left,a.clientWidth-c.offsetWidth))+'px';}
+ else if(m==='b')a.innerHTML=!frozen?'<div class="hint">The game runs. Press the lookup key to freeze the picture.</div>':sel?`<div class="pop panel">${body(true)}</div>`:'<div class="hint">The picture is frozen. Select a word.</div>';
+ else a.innerHTML='';
+ $('side').hidden=m!=='c';
+ if(m==='c')$('side').innerHTML=`<h3>Dialogue on monitor 2</h3><div class="log">${L.slice(0,line+1).map((l,i)=>`<p>${words(i,true)}<span>${$('limit').checked?'No translation: the Claude limit is reached.':l[1]}</span></p>`).join('')}</div><div>${sel?body(false):'Select a word in the list.'}</div>`;
+}
+function pick(k){sel=k;asked=false;done=false;clearTimeout(timer);timer=setTimeout(()=>{done=true;draw()},2300);draw()}
+function clear(){clearTimeout(timer);sel=null;done=true;asked=false}
+document.addEventListener('click',ev=>{
+ const t=ev.target.closest('button');if(!t)return;
+ if(t.dataset.m){m=t.dataset.m;clearTimeout(timer);done=true;asked=false;line=1;sel='out';frozen=true;draw();$('tab-'+m).focus()}
+ else if(t.dataset.k){if(m==='b'&&!frozen)return;pick(t.dataset.k)}
+ else if(t.id==='key'){frozen=!frozen;clear();draw()}
+ else if(t.id==='next'){line=(line+1)%3;clear();if(m==='b')frozen=false;draw()}
+ else if(t.dataset.do==='save'){saved.has(sel)?saved.delete(sel):saved.add(sel);draw()}
+ else if(t.dataset.do==='ask'){asked=true;draw()}
+ else if(t.dataset.do==='close'){clear();draw()}
+});
+$('limit').addEventListener('change',draw);addEventListener('resize',draw);draw();document.fonts?.ready.then(draw);
+}
+</script>
+</body>
+</html>

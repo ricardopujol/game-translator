@@ -1,0 +1,114 @@
+[
+ {
+  "phrase": "deal",
+  "voice": "fr_denise",
+  "heard": "maʁʃe kɔ̃kly",
+  "match": 100,
+  "secs": 0.28
+ },
+ {
+  "phrase": "deal",
+  "voice": "fr_henri",
+  "heard": "maʁʃe kɔ̃kly",
+  "match": 100,
+  "secs": 0.34
+ },
+ {
+  "phrase": "deal",
+  "voice": "es_dalia",
+  "heard": "maʁtje kɔ̃klu",
+  "match": 75,
+  "secs": 0.32
+ },
+ {
+  "phrase": "deal",
+  "voice": "es_lorenzo",
+  "heard": "maʁkjɛ kɔ̃klo",
+  "match": 67,
+  "secs": 0.22
+ },
+ {
+  "phrase": "street",
+  "voice": "fr_denise",
+  "heard": "laʁe",
+  "match": 100,
+  "secs": 0.28
+ },
+ {
+  "phrase": "street",
+  "voice": "fr_henri",
+  "heard": "la ʁy",
+  "match": 75,
+  "secs": 0.28
+ },
+ {
+  "phrase": "street",
+  "voice": "es_dalia",
+  "heard": "laʁwɛ",
+  "match": 60,
+  "secs": 0.2
+ },
+ {
+  "phrase": "street",
+  "voice": "es_lorenzo",
+  "heard": "la ʁyɛ",
+  "match": 60,
+  "secs": 0.21
+ },
+ {
+  "phrase": "grudge",
+  "voice": "fr_denise",
+  "heard": "il vit ɑ̃ vø",
+  "match": 100,
+  "secs": 0.23
+ },
+ {
+  "phrase": "grudge",
+  "voice": "fr_henri",
+  "heard": "il lyi ɑ̃ vø",
+  "match": 67,
+  "secs": 0.23
+ },
+ {
+  "phrase": "grudge",
+  "voice": "es_dalia",
+  "heard": "il lwi ɛmbɛlt",
+  "match": 27,
+  "secs": 0.25
+ },
+ {
+  "phrase": "grudge",
+  "voice": "es_lorenzo",
+  "heard": "i lwiəm byː",
+  "match": 33,
+  "secs": 0.19
+ },
+ {
+  "phrase": "line",
+  "voice": "fr_denise",
+  "heard": "bɛs la tɛt etʁɑ̃ʒe lə ɡaʁdjɛ̃ ɑ̃ vøt a tu sø ki nə pɛ pa lə peaʒ",
+  "match": 100,
+  "secs": 0.67
+ },
+ {
+  "phrase": "line",
+  "voice": "fr_henri",
+  "heard": "bɛs la tɛt etʁɑ̃ʒe lə ɡaʁdjɛ̃ ɑ̃ vøt a tu sø ki nə pɛ pa lə peaʒ",
+  "match": 100,
+  "secs": 0.68
+ },
+ {
+  "phrase": "line",
+  "voice": "es_dalia",
+  "heard": "bais la tɛt e tʁɑ̃ʃjɛf le ɡaʁdjɛ̃ ẽbɛltatɔlsykskjɛn epajɛ̃ pas lə peafi",
+  "match": 59,
+  "secs": 0.67
+ },
+ {
+  "phrase": "line",
+  "voice": "es_lorenzo",
+  "heard": "basɛlatɛt etʁɑ̃kiʁ le ɡaʁdjɛ̃ ɑ̃bɛl ta tosɔks ki ɛne pɛjɛ̃ pas lə peaki",
+  "match": 64,
+  "secs": 0.56
+ }
+]

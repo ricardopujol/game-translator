@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pronunciation score options</title>
+<meta name="claude:search" content="An interactive mock-up that compares three ways to show a French pronunciation score to a Spanish speaker: a score with coloured words, a sound-by-sound comparison, and a simple pass check. The viewer plays three recorded attempts and hears three French computer voices. Also known as a speaking practice or accent feedback prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Alegreya:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1716);--ink:light-dark(#14211f,#eaf2ef);--soft:light-dark(#4d5f5b,#a9bcb6);--line:light-dark(#cfdad6,#2b3d39);--deep:#123f42;--red:#c8402b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #ff9d86;outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{padding-block:24px 18px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800}
+h2{font-size:24px;line-height:1.15;margin:0 0 4px}
+p{margin:0;max-width:68ch}
+.band{background:var(--deep);color:#f1f7f5;padding-block:18px 26px}
+.talk{background:#1b1512;color:#f7ebdc;border:2px solid #b98d5f;border-radius:4px;padding:10px 18px 12px;font:500 clamp(20px,2.4vw,26px)/1.45 Alegreya,Georgia,serif}
+.talk b{display:block;font-size:17px;color:#f0b98c}
+.talk mark{background:#f1f7f5;color:#14211f;border-radius:3px;padding:1px 4px}
+.tries{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block:14px}
+.b{border:1.5px solid #4b7c7d;background:none;border-radius:6px;min-height:44px;padding:6px 14px;font-weight:700;font-size:16px}
+.b.go{background:var(--red);border-color:var(--red);color:#fff}
+.tries .b[aria-pressed=true]{background:#f1f7f5;color:#123f42}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.three h2{font-size:21px}.three>div>p{font-size:16px;min-height:3em}
+.card{background:#fbfdfc;color:#14211f;border-radius:8px;padding:14px 16px;margin-top:8px;min-height:400px;display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font:700 25px/1.2 Alegreya,Georgia,serif}
+.mean{color:#4d5f5b;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.num{font-size:60px;line-height:1;font-weight:800}.num small{font-size:20px;font-weight:500;color:#4d5f5b}
+.ws{display:flex;gap:10px;font:700 24px/1.2 Alegreya,Georgia,serif}
+.ws span{padding:4px 10px;border-radius:5px}
+.ws small{display:block;font:700 15px/1.2 "Alegreya Sans",sans-serif}
+.ok{background:#cfe9f5;color:#0b3a50}.mid{background:#ffe3b0;color:#5a3a00}.bad{background:#f7c9bf;color:#6d1a0c}
+.tip{border-top:1px solid #cfdad6;padding-top:8px;font-size:16px}
+table{border-collapse:collapse;width:100%;font-size:17px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #cfdad6}th{font-size:15px;color:#4d5f5b}
+.big{font-size:27px;font-weight:800;line-height:1.15}
+.voices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding-block:14px 28px}
+.voices .row{margin-block:8px}
+section{padding-top:26px}
+footer{border-top:1px solid var(--line);padding-block:16px 32px;color:var(--soft);font-size:16px}
+@media(max-width:900px){.three,.voices{grid-template-columns:minmax(0,1fr)}.three>div>p,.card{min-height:0}}
+</style>
+</head>
+<body>
+<header class="wrap"><h1>How must the app score your French?</h1><p>Play the three attempts, and compare the results in A, B and C. The sound is real, and the scores come from a real test.</p></header>
+<div class="band"><div class="wrap">
+<div class="talk" lang="fr"><b>Le marchand</b>Dix pièces d’or et l’épée est à toi. <mark>Marché conclu</mark> ?</div>
+<div class="tries"><b>Your attempt:</b><span class="row" id="tries"></span></div>
+<div class="three">
+<div><h2>A: Score and coloured words</h2><p>Recommended. You see one number, the weak word and one tip.</p><div class="card" id="a"></div></div>
+<div><h2>B: Sound by sound</h2><p>The most detail. It takes more time to read during a game.</p><div class="card" id="b"></div></div>
+<div><h2>C: Pass or try again</h2><p>The fastest to read. It has no number, so you cannot see small progress.</p><div class="card" id="c"></div></div>
+</div></div></div>
+<main class="wrap"><section><h2>Which French voice do you prefer?</h2><p>All three read: <span lang="fr">« Baisse la tête, étranger. Le gardien en veut à tous ceux qui ne paient pas le péage. »</span></p><div class="voices" id="voices"></div></section></main>
+<footer><div class="wrap"><p>The dialogue is a sample. The attempts are computer voices: two Spanish voices that read French, and one French voice. A real person can get different scores. This page cannot use your microphone.</p></div></footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+const CH='La «ch» francesa suena como «sh»: «marshé».',U='La «u» francesa no es la «u» española. Di «i» con los labios en forma de «u».';
+const T=[
+{n:'Attempt 1',f:'deal-es_lorenzo.mp3',s:67,w:[['Marché',50],['conclu',83]],r:[['ch','sh','k'],['é','é cerrada','ie'],['on','o nasal','o nasal'],['u','ü','o']],tip:CH+' Se oyó una «k».',c:'Todavía no'},
+{n:'Attempt 2',f:'deal-es_dalia.mp3',s:75,w:[['Marché',67],['conclu',83]],r:[['ch','sh','t'],['é','é cerrada','ié'],['on','o nasal','o nasal'],['u','ü','u']],tip:CH+' Se oyó una «t».',c:'Casi'},
+{n:'Attempt 3',f:'deal-fr_henri.mp3',s:100,w:[['Marché',100],['conclu',100]],r:[['ch','sh','sh'],['é','é cerrada','é cerrada'],['on','o nasal','o nasal'],['u','ü','ü']],tip:'Todos los sonidos son correctos.',c:'¡Bien!'}];
+const V=[['Denise (online)','line-fr_denise.mp3','A Microsoft voice. It is free, but it is not an official service for apps. It needs the internet, and it sends the phrase to Microsoft.'],['Henri (online)','line-fr_henri.mp3','The same service with a male voice. The app can keep the two voices and change between them.'],['Siwis (local)','line-kokoro.mp3','The Kokoro model on your computer. It works offline and is private. Its authors say that it is weak on very short phrases.','deal-kokoro.mp3']];
+let i=0,au;
+const cls=n=>n>=90?'ok':n>=70?'mid':'bad';
+const play=f=>{au?.pause();au=new Audio(f);au.play().catch(()=>{})};
+const top=`<div><h3 lang="fr">Marché conclu</h3><div class="mean">Trato hecho. Cierra una venta.</div></div><div class="row"><button class="b" data-f="deal-fr_denise.mp3">Hear it</button><button class="b go" data-next>Say it</button></div>`;
+function draw(){const t=T[i];
+$('tries').innerHTML=T.map((x,k)=>`<button class="b" id="try${k}" data-t="${k}" aria-pressed="${k===i}">Play ${x.n.toLowerCase()}</button>`).join('');
+const tip=`<div class="tip" lang="es">${t.tip}${i<2?'':''}</div>`;
+$('a').innerHTML=top+`<div class="num">${t.s}<small> / 100</small></div><div class="ws" lang="fr">${t.w.map(w=>`<span class="${cls(w[1])}">${w[0]}<small>${w[1]}</small></span>`).join('')}</div>${tip}`;
+$('b').innerHTML=top+`<table><thead><tr><th>Letters</th><th>Correct</th><th>You said</th></tr></thead><tbody>${t.r.map(r=>`<tr><td><b lang="fr">${r[0]}</b></td><td>${r[1]}</td><td><span class="${r[1]===r[2]?'ok':'bad'}" style="padding:2px 8px;border-radius:4px">${r[2]}</span></td></tr>`).join('')}</tbody></table><div class="tip" lang="es">${i<2?CH+' '+U:t.tip}</div>`;
+$('c').innerHTML=top+`<div class="big" lang="es">${t.c}</div>${tip}`;}
+$('voices').innerHTML=V.map(v=>`<div><h2>${v[0]}</h2><div class="row"><button class="b" data-f="${v[1]}">Play the line</button>${v[3]?`<button class="b" data-f="${v[3]}">Play a short phrase</button>`:`<button class="b" data-f="${v[1].replace('line','deal')}">Play a short phrase</button>`}</div><p>${v[2]}</p></div>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.f)play(b.dataset.f);
+else if(b.dataset.t){i=+b.dataset.t;draw();$('try'+i).focus();play(T[i].f)}
+else if('next'in b.dataset){const id=b.closest('.card').id;i=(i+1)%3;draw();$(id).querySelector('[data-next]').focus();play(T[i].f)}});
+draw();
+}
+</script>
+</body>
+</html>
