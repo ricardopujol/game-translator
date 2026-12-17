@@ -1,0 +1,6 @@
+documentation/
+.env
+.claude-custom/
+.venv/
+node_modules/
+__pycache__/
