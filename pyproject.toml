@@ -8,4 +8,5 @@ dependencies = [
     "pillow",
     "rapidocr>=3.10",
     "onnxruntime",
+    "simplemma>=2.0.0",
 ]
