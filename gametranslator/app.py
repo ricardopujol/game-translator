@@ -98,6 +98,8 @@ class Api:
             return
         try:
             self._back, exe, title = screen.foreground()
+            if exe == "scummvm.exe":  # one program for many games, so the title tells them apart
+                exe = f"{exe} {title}"
             self._img, self._place = screen.grab()
             self._game = self._store.game(exe or "desconocido", title)
             self._blocks, self._frozen = [], True
@@ -117,6 +119,8 @@ class Api:
         self._window.evaluate_js("leave()")
         self._window.hide()
         if self._back:
+            if user32.IsIconic(self._back):  # some full-screen games minimize when they lose the focus
+                user32.ShowWindow(self._back, 9)  # restore
             user32.SetForegroundWindow(self._back)
 
     def _stop(self):
@@ -172,7 +176,7 @@ class Api:
         if not found:
             found = brain.explain(sentence, chosen, title, told, lines, exact)
             self._store.keep(key, found)
-        self._store.add_line(self._game["id"], sentence)
+        self._store.add_line(self._game["id"], found.get("sentence", sentence))
         self._window.evaluate_js(f"S.frame.new_lines = {self._store.new_lines(self._game['id'])}")
         # the dictionary line must fit the full expression, not only the word that he selected
         return found | {"dict": words.lookup(found["phrase"])}
@@ -207,7 +211,12 @@ class Api:
     @answer
     def record(self, kind):
         from . import ear
-        ear.record(until_silence=kind == "say")
+        ear.record(until_silence=kind == "say", device=self._store.settings()["device"])
+
+    @answer
+    def mics(self):
+        from . import ear
+        return ear.mics()
 
     @answer
     def stop(self):

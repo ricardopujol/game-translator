@@ -19,7 +19,25 @@ def stop():
     _stop.set()
 
 
-def record(until_silence=True):
+def mics():
+    """Names of the microphones. DirectSound gives full names and accepts any sample rate."""
+    # shortcut: the list is made one time, so a microphone that is connected later needs a new start of the app
+    import sounddevice
+    api = next(a for a in sounddevice.query_hostapis() if "DirectSound" in a["name"])
+    found = [sounddevice.query_devices(i) for i in api["devices"] if i != api["default_input_device"]]
+    return {"default": sounddevice.query_devices(kind="input")["name"],
+            "names": [d["name"] for d in found if d["max_input_channels"]]}
+
+
+def _device(name):
+    """The chosen microphone, or the Windows one if none is chosen or it is not connected."""
+    import sounddevice
+    api = next(a for a in sounddevice.query_hostapis() if "DirectSound" in a["name"])
+    found = (d for d in map(sounddevice.query_devices, api["devices"]) if d["max_input_channels"] and d["name"] == name)
+    return next(found, None) or sounddevice.query_devices(kind="input")
+
+
+def record(until_silence=True, device=""):
     """Record until he stops talking (a phrase) or until stop() (a story)."""
     global _last
     import sounddevice
@@ -28,9 +46,12 @@ def record(until_silence=True):
     _last = None
     chunks = []
     try:
-        rate = int(sounddevice.query_devices(kind="input")["default_samplerate"])
-        stream = sounddevice.InputStream(samplerate=rate, channels=1, dtype="float32", blocksize=rate // 20,
-                                         callback=lambda data, *_: chunks.append(data[:, 0].copy()))
+        mic = _device(device)
+        rate = int(mic["default_samplerate"])
+        # two channels, because an audio interface can have the microphone on its second input
+        stream = sounddevice.InputStream(device=mic["index"], samplerate=rate, channels=min(2, mic["max_input_channels"]),
+                                         dtype="float32", blocksize=rate // 20,
+                                         callback=lambda data, *_: chunks.append(data.sum(1)))
         stream.start()
     except (sounddevice.PortAudioError, ValueError) as e:
         raise RuntimeError("No puedo usar el micrófono. Revisa que esté conectado y permitido en Windows.") from e
@@ -50,7 +71,7 @@ def record(until_silence=True):
                 break
     sound = np.concatenate(chunks) if chunks else np.zeros(1, np.float32)
     if not spoke:
-        raise RuntimeError("No te escuché. Habla más cerca del micrófono y prueba otra vez.")
+        raise RuntimeError(f"No te escuché con «{mic['name']}». Habla más cerca, o elige otro micrófono en Ajustes.")
     _last = resample_poly(sound, RATE, rate).astype(np.float32)
 
 
