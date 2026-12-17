@@ -174,7 +174,7 @@ function draw() {
 async function play(text) {
   audio?.pause();
   try { const src = await call('voice', text); audio = new Audio(src); await audio.play(); }
-  catch (e) { S.note = `No pude leer la frase: ${e.message}`; draw(); }
+  catch (e) { if (e.name !== 'AbortError') { S.note = `No pude leer la frase: ${e.message}`; draw(); } }
 }
 async function ask(q) {
   const w = S.w, item = { q, a: '' };

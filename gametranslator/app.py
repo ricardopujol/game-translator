@@ -17,7 +17,7 @@ user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))  # true pixels on each
 import webview  # noqa: E402
 
 from . import brain, screen, words  # noqa: E402
-from .store import Store  # noqa: E402
+from .store import HOME, Store  # noqa: E402
 
 user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND] + [ctypes.c_int] * 4 + [wintypes.UINT]
 user32.SetForegroundWindow.argtypes = [wintypes.HWND]
@@ -271,6 +271,8 @@ class Api:
 
 def main():
     store = Store()
+    if Path(sys.executable).stem.lower() == "pythonw":  # started without a console: keep the messages in a file
+        sys.stdout = sys.stderr = open(HOME / "app.log", "w", encoding="utf-8", buffering=1)
     api = Api(store)
     api._keys = Keys(store.settings()["key"], api._freeze, api._escape)
     ui = Path(__file__).parent / "ui"
@@ -282,7 +284,10 @@ def main():
     def warm():  # load the slow parts now, so the first F8 is fast
         screen.warm_up()
         words.lookup("bonjour")
+        from . import ear, voice
+        ear.warm_up()
         api._send()
+        voice.get_kokoro()
     webview.start(lambda: threading.Thread(target=warm, daemon=True).start())
 
 
