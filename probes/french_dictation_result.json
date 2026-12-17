@@ -1,0 +1,112 @@
+[
+ {
+  "model": "small",
+  "text": "bridge",
+  "voice": "es",
+  "audio_s": 7.4,
+  "seconds": 3.9,
+  "kept": [
+   "le tour"
+  ],
+  "lost": [
+   "j'ai allé",
+   "à le pont",
+   "attend moi"
+  ],
+  "heard": "J-I-A-Y-A le ponte J-I par l'A-B-C la capitaine. Elle est en Moïe dans le tour."
+ },
+ {
+  "model": "small",
+  "text": "bridge",
+  "voice": "fr",
+  "audio_s": 5.9,
+  "seconds": 4.1,
+  "kept": [
+   "j'ai allé",
+   "à le pont",
+   "attend moi",
+   "le tour"
+  ],
+  "lost": [],
+  "heard": "J'ai allé à Le Pont et j'ai parlé avec la capitaine. Elle attend moi dans le tour."
+ },
+ {
+  "model": "small",
+  "text": "sword",
+  "voice": "es",
+  "audio_s": 7.8,
+  "seconds": 4.1,
+  "kept": [
+   "vendu moi"
+  ],
+  "lost": [],
+  "heard": "Le marchand a vendu moi une épée pour dix pièces. J.N.A.I. pa se incoré pa hier le péage."
+ },
+ {
+  "model": "small",
+  "text": "sword",
+  "voice": "fr",
+  "audio_s": 5.9,
+  "seconds": 3.8,
+  "kept": [],
+  "lost": [
+   "vendu moi"
+  ],
+  "heard": "Le marchand a vendu moins une épée pour dix pièces. Je n'ai pas encore payé l'EPH."
+ },
+ {
+  "model": "large-v3-turbo",
+  "text": "bridge",
+  "voice": "es",
+  "audio_s": 7.4,
+  "seconds": 11.2,
+  "kept": [
+   "j'ai allé",
+   "le tour"
+  ],
+  "lost": [
+   "à le pont",
+   "attend moi"
+  ],
+  "heard": "J'ai allé à l'épont et j'ai parlé avec la capitaine. Elle est en moi dans le tour."
+ },
+ {
+  "model": "large-v3-turbo",
+  "text": "bridge",
+  "voice": "fr",
+  "audio_s": 5.9,
+  "seconds": 10.1,
+  "kept": [
+   "j'ai allé",
+   "à le pont",
+   "attend moi",
+   "le tour"
+  ],
+  "lost": [],
+  "heard": "J'ai allé à le pont et j'ai parlé avec la capitaine. Elle attend moi dans le tour."
+ },
+ {
+  "model": "large-v3-turbo",
+  "text": "sword",
+  "voice": "es",
+  "audio_s": 7.8,
+  "seconds": 11.5,
+  "kept": [],
+  "lost": [
+   "vendu moi"
+  ],
+  "heard": "Le marché en davendum et une épée pour dix pièces. J.N.A.I. passe en Corée paier le péage."
+ },
+ {
+  "model": "large-v3-turbo",
+  "text": "sword",
+  "voice": "fr",
+  "audio_s": 5.9,
+  "seconds": 10.7,
+  "kept": [
+   "vendu moi"
+  ],
+  "lost": [],
+  "heard": "Le marchand a vendu moi une épée pour 10 pièces. Je n'ai pas encore payé le péage."
+ }
+]

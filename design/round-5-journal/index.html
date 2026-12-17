@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>French journal options</title>
+<meta name="claude:search" content="An interactive mock-up that compares three ways to tell a game story in French and get corrections: write and see each mistake, correct the mistakes from hints, or answer questions in a conversation. The viewer edits a sample text, plays a spoken sample, reads short reasons in Spanish and saves the corrected story. Also known as a language learning journal or writing practice prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Alegreya:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1716);--ink:light-dark(#14211f,#eaf2ef);--soft:light-dark(#4d5f5b,#a9bcb6);--line:light-dark(#cfdad6,#2b3d39);--deep:#123f42;--red:#c8402b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #ff9d86;outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{padding-block:24px 18px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800}
+h2{font-size:26px;line-height:1.15;margin:0 0 4px}
+p{margin:0;max-width:68ch}
+.band{background:var(--deep);color:#f1f7f5;padding-block:16px 22px}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.pick button{border:2px solid #4b7c7d;background:none;border-radius:8px;min-height:48px;padding:8px 12px;text-align:left;line-height:1.2;font-weight:700}
+.pick button[aria-pressed=true],.lang button[aria-pressed=true]{background:#f1f7f5;color:#123f42;border-color:#f1f7f5}
+.pick small{display:block;font-size:15px;font-weight:500}
+.lang{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+#stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:12px;min-height:640px;padding:14px;overflow:hidden;border-radius:6px;background:#2f4a5c}
+#stage>svg{position:absolute;inset:0;width:100%;height:100%}
+#game{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+#ui{position:relative;color:#14211f}
+#hint{align-self:start;background:#0b2425e6;color:#fff;border-radius:6px;padding:8px 12px;font-size:16px}
+#talk{background:#1b1512f0;color:#f7ebdc;border:2px solid #b98d5f;border-radius:4px;padding:12px 18px 14px;font:500 clamp(20px,2.1vw,25px)/1.6 Alegreya,Georgia,serif}
+#talk b{display:block;font-size:17px;color:#f0b98c}
+.w{background:none;border:0;padding:1px 3px;margin-inline:2px;font:inherit;border-radius:3px;text-align:left;outline:1.5px solid #8fd6d0}
+.w:hover{background:#ffffff2e}.w.on{background:#f1f7f5;color:#14211f}
+.sheet{background:#fbfdfc;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;height:100%}
+.tabs{display:flex;gap:4px;border-bottom:1.5px solid #cfdad6}
+.tabs button{flex:1;background:none;border:0;border-bottom:4px solid transparent;min-height:44px;padding:4px;font-weight:700;font-size:16px;color:#4d5f5b}
+.tabs button[aria-pressed=true]{color:#123f42;border-color:#123f42}
+h3{margin:0;font:700 26px/1.2 Alegreya,Georgia,serif}h4{margin:0;font-size:18px;line-height:1.2}
+.dim{color:#4d5f5b;font-size:15px;line-height:1.35}
+.here{font-size:20px;line-height:1.3;font-weight:700}.why{font-size:16px;line-height:1.4}
+.why mark{background:#cfe9f5;color:#0b3a50;border-radius:3px;padding:0 3px}
+.part{border-top:1px solid #cfdad6;padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1.5px solid #4b7c7d;background:none;border-radius:6px;min-height:44px;padding:6px 14px;font-weight:700;font-size:16px}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.note{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;border-bottom:1px solid #cfdad6;padding-bottom:8px;align-items:center}
+.note b{font:700 19px/1.2 Alegreya,Georgia,serif}
+.x{background:none;border:0;min-width:44px;min-height:44px;font-size:15px;text-decoration:underline;color:#4d5f5b}
+textarea,input{width:100%;border:1.5px solid #4b7c7d;border-radius:6px;background:#fff;color:#14211f;padding:8px 10px;font-size:16px;min-height:44px}
+textarea{line-height:1.4;min-height:190px;resize:vertical}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-block:14px 30px}
+.three h4{font-size:19px;margin-bottom:2px}.three p{font-size:16px}
+.fl{display:flex;flex-direction:column;justify-content:space-between;gap:12px;width:100%;min-height:230px;margin-top:10px;padding:18px;border:0;border-radius:8px;background:var(--deep);color:#f1f7f5;text-align:center}
+.fl .q{font:700 23px/1.35 Alegreya,Georgia,serif;margin:auto 0}.fl u{text-decoration-color:#f0b98c;text-decoration-thickness:3px;text-underline-offset:4px}
+.fl .a{display:block;border-top:1px solid #4b7c7d;padding-top:10px;font-size:17px}.fl small{font-size:15px;color:#b9d2cd}
+main{padding-top:26px}
+footer{border-top:1px solid var(--line);padding-block:16px 32px;color:var(--soft);font-size:16px}
+@media(max-width:900px){#stage{grid-template-columns:minmax(0,1fr)}#game{min-height:290px}.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.pick small{display:none}#stage{padding:10px}}
+.big{font:500 19px/1.5 Alegreya,Georgia,serif}.big s{color:#9a2a18;text-decoration-thickness:2px}.big s.bad{text-decoration:none;background:#f7c9bf;color:#6d1a0c;border-radius:3px;padding:0 3px}.big b{background:#cfe9f5;color:#0b3a50;border-radius:3px;padding:0 3px}
+.nw{flex-wrap:nowrap}.nw button{flex:none}.say,.me{font:500 18px/1.4 Alegreya,Georgia,serif;border-radius:8px;padding:8px 12px;max-width:88%}.say{background:#123f42;color:#fff}.me{background:#e4ecea;margin-left:auto}.chat{display:flex;flex-direction:column;gap:8px}
+.nudge{background:#ffe3b0;color:#3d2800;border-radius:8px;padding:12px 14px}.nudge .row{margin-top:8px}
+select{min-height:44px;border:1.5px solid #4b7c7d;border-radius:6px;background:#fff;color:#14211f;padding:6px 10px;font:inherit;font-size:16px}.ck{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:20px;height:20px;min-height:0;accent-color:var(--red)}
+#game{min-height:612px}#stage{align-items:start}
+@media(max-width:900px){#game{min-height:290px}}
+</style>
+</head>
+<body>
+<header class="wrap"><h1>How do you want to tell the story in French?</h1><p>You write or speak, and Claude corrects you. The correct text is then what Claude knows about the game. Try A, B and C.</p></header>
+<div class="band"><div class="wrap">
+<div class="pick" id="pick"></div>
+<div id="stage">
+<svg viewBox="0 0 1200 660" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22394a"/><stop offset="1" stop-color="#7d8f92"/></linearGradient></defs>
+<rect width="1200" height="660" fill="url(#sky)"/><circle cx="150" cy="130" r="46" fill="#dfe6df"/>
+<path d="M0 380Q180 250 340 350T700 300T1200 330V660H0Z" fill="#415b66"/>
+<path d="M470 520V150H640V520Z" fill="#2a3b42"/><path d="M590 150H640V520H590Z" fill="#1e2c32"/><path d="M455 155V105H490V125H520V105H555V125H590V105H625V125H655V155Z" fill="#33464d"/><path d="M535 215Q555 185 575 215V262H535Z" fill="#f2c27b"/>
+<path d="M555 105V40" stroke="#1b2327" stroke-width="5"/><path d="M557 42Q590 30 620 46V80Q590 70 557 84Z" fill="#c8402b"/>
+<path d="M0 480H1200V660H0Z" fill="#24363a"/><path d="M0 472H1200V490H0Z" fill="#4e6468"/>
+<path d="M230 500Q222 350 262 320Q272 300 296 300Q320 300 328 320Q368 350 358 500Z" fill="#7c2b22"/><path d="M310 304Q364 345 358 500H322Q330 370 310 304Z" fill="#571c17"/><circle cx="296" cy="282" r="26" fill="#d9a07c"/><path d="M268 284V262Q296 226 324 262V284L312 270H280Z" fill="#8b9a9c"/><path d="M392 510V190" stroke="#1b2327" stroke-width="7"/><path d="M392 150L408 200H376Z" fill="#dfe6e2"/>
+<rect width="1200" height="660" fill="#06201f" opacity=".35"/>
+</svg>
+<div id="game"><div id="hint">La imagen está congelada. Esc vuelve al juego.</div><div id="talk" lang="fr"><b>Le garde</b>Elle t’attend à la tour. Ne lui parle pas du péage.</div></div>
+<div id="ui" lang="es"></div>
+</div>
+</div></div>
+<main class="wrap"><h2 id="vh"></h2><div class="three" id="facts"></div></main>
+<footer><div class="wrap"><p>This is a mock-up with a sample story. The mistakes and the correct forms come from a real Claude Haiku test, and the reasons are shortened. That test took 9.9 seconds (one run); this page waits only 2.5 seconds. “Hablar” plays a computer voice, because this page cannot use your microphone. The text that appears is what the local speech reader wrote for that sound.</p></div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const V={a:['A: Write, then see corrections','Recommended. Fast, and you see each mistake.','You write some sentences. Claude shows each mistake, the correct form and a short reason in Spanish.','One wait for each text. It does not stop you for long during a game.','You can read the answer without much thought, so you can learn less from each mistake.'],
+b:['B: Correct it yourself','You learn the most. It takes longer.','Claude marks each mistake and gives a hint. You write the correct form, or you ask for the answer.','You must think about each mistake, so you remember it better.','It takes more time away from the game, and it can feel like homework.'],
+c:['C: Conversation','Claude asks, and you answer.','Claude asks one short question in French at a time. You answer, and the correction appears below your answer.','It is the easiest way to start, because you never see an empty page.','You wait for Claude after each answer, and it uses more of your plan.']};
+// wrong, right, reason (Claude Haiku, real run), hint for B
+const F=[["J'ai allé","Je suis allé",'El verbo «aller» se conjuga con «être», no con «avoir».','¿Qué verbo auxiliar usa «aller»?'],["à le pont","au pont",'«À» + «le» se contrae en «au».','«À» y «le» se unen en una sola palabra.'],["attend moi","m'attend",'El pronombre va delante del verbo.','¿Dónde va el pronombre?'],["le tour","la tour",'«La tour» es la torre. «Le tour» es una vuelta.','¿Aquí es una torre o una vuelta?'],["a vendu moi","m'a vendu",'El pronombre va delante del auxiliar.','El pronombre va antes de «a vendu».'],["payer","payé",'Después de «avoir» va el participio: «payé».','¿Qué forma del verbo va después de «ai»?']];
+const FULL="J'ai allé à le pont et j'ai parlé avec la capitaine. Elle attend moi dans le tour. Le marchand a vendu moi une épée pour dix pièces. Je n'ai pas encore payer le péage.",HEARD="J'ai allé à le pont et j'ai parlé avec la capitaine. Elle attend moi dans le tour.";
+const C=[["Où es-tu allé aujourd'hui ?","J'ai allé à le pont."],["Qui t'attend, et où ?","La capitaine attend moi dans le tour."],["Qu'est-ce que tu as acheté ?","Le marchand a vendu moi une épée."],["Bravo ! Et le péage ?",""]];
+let S={v:'a',tab:'story',step:'write',text:FULL,tries:{},turn:0,log:[],key:'F8',voice:'Denise',boot:true,mic:true,known:[['Ayer',"J'ai trouvé un pont. Le gardien veut de l'argent."]]},timer,au;
+const norm=s=>s.replace(/’/g,"'"),found=t=>F.map((f,i)=>i).filter(i=>norm(t).includes(F[i][0])),fix=t=>F.reduce((a,f)=>a.replace(f[0],f[1]),norm(t));
+const same=(a,b)=>norm(a).trim().toLowerCase()===b.toLowerCase();
+const marked=(t,f)=>found(t).reduce((h,i)=>h.replace(esc(F[i][0]),f(i)),esc(norm(t)));
+const btn=(id,t,c='')=>`<button class="btn ${c}" id="${id}">${t}</button>`;
+const write=()=>`<h4>¿Qué pasó en el juego?</h4><div class="dim">Cuéntalo en francés, con tus palabras.</div><textarea id="text" lang="fr" aria-label="Tu historia en francés">${esc(S.text)}</textarea><div class="row">${btn('speak','Hablar')}${btn('check','Corregir','go')}</div><div class="dim">Si hablas, revisa el texto antes de corregir.</div>`;
+const none='<p>No hay errores de la muestra en este texto. La aplicación real revisa cualquier texto.</p>';
+function done(){const n=found(S.text);
+if(S.v==='a')return `<h4>${n.length} correcciones</h4><div class="big" lang="fr">${marked(S.text,i=>`<s>${esc(F[i][0])}</s> <b>${esc(F[i][1])}</b>`)}</div>${n.length?n.map(i=>`<div class="why part"><span><b lang="fr">${esc(F[i][1])}</b>: ${F[i][2]}</span></div>`).join(''):none}<div class="row">${btn('keep','Guardar en la historia','go')}${btn('back','Seguir escribiendo')}</div>`;
+const left=n.filter(i=>!same(S.tries[i]??'',F[i][1]));
+return `<h4>${left.length?`Faltan ${left.length} de ${n.length}`:'¡Todo correcto!'}</h4><div class="big" lang="fr">${marked(S.text,i=>left.includes(i)?`<s class="bad">${esc(F[i][0])}</s>`:`<b>${esc(F[i][1])}</b>`)}</div>${n.length?left.slice(0,2).map(i=>`<div class="part"><label for="in${i}"><b lang="fr">${esc(F[i][0])}</b><br><span class="why">${F[i][3]}</span></label><div class="row nw"><input id="in${i}" lang="fr" data-in="${i}" value="${esc(S.tries[i]??'')}"><button class="btn" id="ok${i}" data-ok="${i}">Probar</button><button class="x" id="see${i}" data-see="${i}">Ver</button></div></div>`).join(''):none}${left.length?'':`<div class="row">${btn('keep','Guardar en la historia','go')}</div>`}`}
+const chat=()=>`<div class="chat">${S.log.map((t,i)=>`<div class="say" lang="fr">${C[i][0]}</div><div class="me" lang="fr">${esc(t)}</div><div class="why"><b lang="fr">${esc(fix(t))}</b>${found(t).map(k=>`<br>${F[k][2]}`).join('')}</div>`).join('')}<div class="say" lang="fr">${C[S.turn][0]}</div></div>${S.step==='wait'?'<div class="dim">Claude corrige…</div>':S.turn<3?`<input id="ans" lang="fr" aria-label="Tu respuesta en francés" value="${esc(C[S.turn][1])}"><div class="row">${btn('send','Responder','go')}<span class="dim">También puedes hablar.</span></div>`:`<div class="row">${btn('keep','Guardar en la historia','go')}</div>`}`;
+const known=()=>`<div class="part"><h4>Lo que Claude sabe</h4>${S.known.map(([d,t],i)=>`<div class="note"><span class="dim">${d}</span><button class="x" id="rm${i}" data-rm="${i}">Quitar</button><div class="why" lang="fr" style="grid-column:1/-1">${esc(t)}</div></div>`).join('')||'<div class="dim">Todavía nada. Cuenta algo en francés.</div>'}</div>`;
+const story=()=>(S.v==='c'?chat():S.step==='write'?write():S.step==='wait'?'<div class="dim">Claude corrige tu texto…</div>':done())+known();
+const word=()=>`<div><h3 lang="fr">Elle t’attend</h3><div class="dim">ella + te + esperar</div></div><div><div class="here">ella te espera</div><div class="why">${S.known.length>1?'«Elle» es la capitana. Lo contaste en tu historia.':'«Elle» es una mujer. Tu historia no dice quién es.'}</div></div><div class="nudge"><b>Tienes 5 líneas nuevas.</b> ¿Qué pasó? Cuéntalo en francés.<div class="row">${btn('go','Contar la historia')}</div></div>`;
+const sets=()=>`<h4>Ajustes</h4><label for="key">Tecla para congelar</label><select id="key"><option>F8<option>F9<option>F10</select><label for="voice">Voz francesa</label><select id="voice"><option>Denise<option>Henri</select><label class="ck" for="boot"><input type="checkbox" id="boot"${S.boot?' checked':''}>Iniciar con Windows</label><label class="ck" for="mic"><input type="checkbox" id="mic"${S.mic?' checked':''}>Usar el micrófono</label><div class="dim">El sonido del micrófono no sale de tu computador.</div>`;
+function draw(){const f=document.activeElement?.id;
+$('pick').innerHTML=Object.keys(V).map(k=>`<button id="v-${k}" data-v="${k}" aria-pressed="${k===S.v}">${V[k][0]}<small>${V[k][1]}</small></button>`).join('');
+$('ui').innerHTML=`<div class="sheet"><div class="tabs">${[['word','Palabra'],['list','Guardadas'],['story','Historia'],['sets','Ajustes']].map(([k,t])=>`<button id="t-${k}" data-tab="${k}" aria-pressed="${S.tab===k}">${t}</button>`).join('')}</div>${S.tab==='story'?story():S.tab==='word'?word():S.tab==='sets'?sets():'<div class="dim">La misma lista de la ronda 3.</div>'}</div>`;
+if(S.tab==='sets'){$('key').value=S.key;$('voice').value=S.voice}
+$('vh').textContent=V[S.v][0];$('facts').innerHTML=['How it works','Why choose it','What it costs you'].map((h,i)=>`<div><h4>${h}</h4><p>${V[S.v][i+2]}</p></div>`).join('');
+if(f&&f!==document.activeElement?.id)$(f)?.focus({preventScroll:true})}
+const wait=fn=>{S.step='wait';clearTimeout(timer);timer=setTimeout(()=>{fn();draw()},2500)};
+const reset=()=>{clearTimeout(timer);S.step='write';S.tries={};S.turn=0;S.log=[]};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,id=b.id;
+if(d.v){S.v=d.v;S.tab='story';S.text=FULL;reset()}else if(d.tab)S.tab=d.tab;else if(id==='go')S.tab='story';
+else if(id==='speak'){au?.pause();au=new Audio('bridge-fr.mp3');au.play().catch(()=>{});S.text=HEARD}
+else if(id==='check')wait(()=>{S.step='done'});
+else if(id==='back')S.step='write';
+else if(d.see)S.tries[d.see]=F[d.see][1];
+else if(d.ok)S.tries[d.ok]=$('in'+d.ok).value;
+else if(id==='send'){const t=$('ans').value;wait(()=>{S.log.push(t);S.turn++;S.step='write'})}
+else if(d.rm)S.known.splice(+d.rm,1);
+else if(id==='keep'){S.known.unshift(['Hoy',fix(S.v==='c'?S.log.join(' '):S.text)]);reset();S.text=''}
+draw()});
+document.addEventListener('input',e=>{if(e.target.id==='text')S.text=e.target.value});
+document.addEventListener('change',e=>{const t=e.target;if(t.id in S)S[t.id]=t.type==='checkbox'?t.checked:t.value});
+const hot=window.claude?.hot,start=d=>{if(d?.v)S=d;if(S.step==='wait')S.step='write';draw()};
+hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
