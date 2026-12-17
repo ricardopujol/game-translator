@@ -7,6 +7,11 @@ dependencies = [
     "mss",
     "pillow",
     "rapidocr>=3.10",
-    "onnxruntime",
+    "onnxruntime-directml",
     "simplemma>=2.0.0",
+    "pywebview>=6.2.1",
 ]
+
+[tool.uv]
+# other packages ask for plain onnxruntime, which would overwrite the graphics card version
+override-dependencies = ["onnxruntime ; sys_platform == 'never'"]

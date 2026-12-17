@@ -25,7 +25,7 @@ def grab():
     """Picture of the monitor that has the mouse, and that monitor's place (left, top, width, height)."""
     point = wintypes.POINT()
     user32.GetCursorPos(ctypes.byref(point))
-    with mss.mss() as shooter:
+    with mss.MSS() as shooter:
         screens = shooter.monitors[1:]
         place = next((m for m in screens if m["left"] <= point.x < m["left"] + m["width"]
                       and m["top"] <= point.y < m["top"] + m["height"]), screens[0])
@@ -57,7 +57,13 @@ def foreground():
 def _reader():
     from rapidocr import LangRec, ModelType, OCRVersion, RapidOCR
     return RapidOCR(params={"Rec.lang_type": LangRec.LATIN, "Rec.ocr_version": OCRVersion.PPOCRV5,
-                            "Rec.model_type": ModelType.MOBILE, "Global.log_level": "error"})
+                            "Rec.model_type": ModelType.MOBILE, "Global.use_cls": False, "Global.log_level": "error",
+                            # graphics card: 0.2 to 1.1 s, against 1.2 to 2.8 s on the processor (2026-12-17)
+                            "EngineConfig.onnxruntime.use_dml": True})
+
+
+def warm_up():
+    _reader()(np.zeros((64, 64, 3), np.uint8))
 
 
 def _box(points):

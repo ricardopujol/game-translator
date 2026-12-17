@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Juegos en francés</title><link rel="stylesheet" href="style.css"></head>
+<body class="start">
+<h3>Juegos en francés</h3>
+<p id="ready" class="here"></p>
+<p id="last" class="why"></p>
+<p class="dim">Usa el juego en modo ventana sin bordes. Si cierras esta ventana, la aplicación se cierra.</p>
+<script>
+const $ = i => document.getElementById(i);
+async function state() {
+  const s = await pywebview.api.start_state();
+  $('ready').textContent = s.key_ok ? `Listo. Presiona ${s.key} en el juego.` : `Otro programa usa ${s.key}. Ciérralo y abre esta aplicación otra vez.`;
+  $('ready').className = s.key_ok ? 'here' : 'warn';
+  $('last').textContent = s.game ? `Último juego: ${s.game}. Palabras guardadas: ${s.words}.` : 'Todavía no hay juegos.';
+}
+addEventListener('pywebviewready', state);
+addEventListener('focus', () => window.pywebview?.api && state());
+</script>
+</body>
+</html>
