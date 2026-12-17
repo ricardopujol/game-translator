@@ -12,10 +12,9 @@ For personal use: it calls Claude through the `claude` command and its own login
 
 | Key or action | Result |
 |---|---|
-| F8 | Freezes the picture (you can change the key in Ajustes) |
+| F8 | Freezes the picture, mutes and pauses the game. Press it again to go back (change the key in Ajustes) |
 | Click a word | Explains the word, or the full expression around it |
 | Drag over words | Explains exactly that phrase |
-| Esc | Goes back to the game |
 
 ## Anki
 Install Anki and the AnkiConnect add-on (code 2055492159). Saved words then go to the deck "Juegos en francés".

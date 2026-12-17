@@ -1,6 +1,7 @@
-"""Hold the game while the picture is frozen: mute its sound and pause its process. Esc gives both back."""
+"""Hold the game while the picture is frozen: mute its sound and pause its process. The key again gives both back."""
 import ctypes
 import os
+import threading
 
 from .store import HOME
 
@@ -9,7 +10,7 @@ kernel32.OpenProcess.restype = ctypes.c_void_p
 ntdll.NtSuspendProcess.argtypes = ntdll.NtResumeProcess.argtypes = [ctypes.c_void_p]
 kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
 PAUSED = HOME / "paused.txt"  # if the app stops while the game is paused, the next start lets it go
-_muted = []
+_muted = []  # process numbers whose sound this app turned off
 _paused = None
 
 
@@ -41,7 +42,7 @@ def hold(pid, mute, pause):
                 volume = session.SimpleAudioVolume
                 if not volume.GetMute():
                     volume.SetMute(1, None)
-                    _muted.append(volume)
+                    _muted.append(pid)
         except Exception as e:  # a game without sound is still a game
             print("mute:", type(e).__name__, e)
     if pause and _process(pid, ntdll.NtSuspendProcess):
@@ -51,15 +52,25 @@ def hold(pid, mute, pause):
 
 def release():
     global _paused
+    was_paused = bool(_paused)
     if _paused:
         _process(_paused, ntdll.NtResumeProcess)
         _paused = None
         PAUSED.unlink(missing_ok=True)
-    while _muted:
-        try:
-            _muted.pop().SetMute(0, None)
-        except Exception as e:
-            print("unmute:", type(e).__name__, e)
+    # a game that starts again can play its old and new sound together for a moment, so wait one second
+    threading.Timer(1 if was_paused else 0, _unmute, [list(_muted)]).start()
+    _muted.clear()
+
+
+def _unmute(pids):
+    # found again by process number, because Windows sound objects belong to the thread that made them
+    # shortcut: this also turns on a sound of that game that he muted himself; fine while nobody does that
+    try:
+        for pid in set(pids):
+            for session in _sessions(pid):
+                session.SimpleAudioVolume.SetMute(0, None)
+    except Exception as e:
+        print("unmute:", type(e).__name__, e)
 
 
 def release_old():

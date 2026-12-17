@@ -1,4 +1,4 @@
-"""The app: F8 freezes the game, Esc goes back to it, and the page calls the Api class."""
+"""The app: F8 freezes the game, F8 again goes back to it, and the page calls the Api class."""
 import base64
 import ctypes
 import functools
@@ -22,55 +22,54 @@ from .store import HOME, Store  # noqa: E402
 
 user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND] + [ctypes.c_int] * 4 + [wintypes.UINT]
 user32.SetForegroundWindow.argtypes = [wintypes.HWND]
-user32.RegisterHotKey.argtypes = [wintypes.HWND, ctypes.c_int, wintypes.UINT, wintypes.UINT]
-user32.PostThreadMessageW.argtypes = [wintypes.DWORD, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
 TITLE = "Juegos en francés"
-WM_HOTKEY, WM_ESC, WM_KEY = 0x0312, 0x8001, 0x8002
-FREEZE, ESCAPE = 1, 2
+kernel32 = ctypes.windll.kernel32
+kernel32.GetModuleHandleW.restype = ctypes.c_void_p
+HOOKPROC = ctypes.WINFUNCTYPE(ctypes.c_ssize_t, ctypes.c_int, wintypes.WPARAM, wintypes.LPARAM)
+user32.SetWindowsHookExW.argtypes = [ctypes.c_int, HOOKPROC, ctypes.c_void_p, wintypes.DWORD]
+user32.SetWindowsHookExW.restype = ctypes.c_void_p
+user32.CallNextHookEx.argtypes = [ctypes.c_void_p, ctypes.c_int, wintypes.WPARAM, wintypes.LPARAM]
+user32.CallNextHookEx.restype = ctypes.c_ssize_t
+KEYS = {f"F{n}": 0x6F + n for n in range(1, 13)} | {"Pausa": 0x13}
 
 
 class Keys(threading.Thread):
-    """Global keys. Windows gives them only to the thread that asked, so this thread does it all."""
+    """One global key: the first press freezes the game, the next press goes back to it.
 
-    def __init__(self, key, on_freeze, on_escape):
+    A low-level hook takes both the press and the release, so no game ever sees the key.
+    (A Windows hot key takes only the press, and some games act on the release.)
+    """
+
+    def __init__(self, key, on_press):
         super().__init__(daemon=True)
-        self.key, self.on_freeze, self.on_escape = key, on_freeze, on_escape
-        self.ok, self.done = False, threading.Event()
+        self.key, self.on_press, self.ok, self.down = key, on_press, False, False
+        self.done = threading.Event()
         self.start()
         self.done.wait(5)
 
     def run(self):
-        self.ok = self._bind(self.key)
-        self.id = threading.get_native_id()
+        self.proc = HOOKPROC(self._hook)  # keep a reference, or Windows calls freed memory
+        self.ok = bool(user32.SetWindowsHookExW(13, self.proc, kernel32.GetModuleHandleW(None), 0))  # WH_KEYBOARD_LL
         self.done.set()
         msg = wintypes.MSG()
         while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
-            if msg.message == WM_HOTKEY:
-                threading.Thread(target=self.on_freeze if msg.wParam == FREEZE else self.on_escape, daemon=True).start()
-            elif msg.message == WM_ESC:
-                user32.RegisterHotKey(None, ESCAPE, 0, 0x1B) if msg.wParam else user32.UnregisterHotKey(None, ESCAPE)
-            elif msg.message == WM_KEY:
-                user32.UnregisterHotKey(None, FREEZE)
-                self.ok = self._bind(self.wanted)
-                if self.ok:
-                    self.key = self.wanted
-                else:
-                    self._bind(self.key)
-                self.done.set()
+            pass
 
-    @staticmethod
-    def _bind(key):
-        return bool(user32.RegisterHotKey(None, FREEZE, 0x4000, 0x6F + int(key[1:])))  # 0x70 is F1; no repeat
-
-    def escape(self, on):
-        user32.PostThreadMessageW(self.id, WM_ESC, int(on), 0)
+    def _hook(self, code, kind, data):
+        # shortcut: each key of the computer passes through Python; fine while the app does no long pure-Python work
+        if code == 0 and ctypes.cast(data, ctypes.POINTER(wintypes.DWORD))[0] == KEYS.get(self.key):
+            if kind in (0x100, 0x104):  # key down, also the repeats while it is held
+                if not self.down:
+                    self.down = True
+                    threading.Thread(target=self.on_press, daemon=True).start()
+            else:
+                self.down = False
+            return 1
+        return user32.CallNextHookEx(None, code, kind, data)
 
     def change(self, key):
-        self.wanted = key
-        self.done.clear()
-        user32.PostThreadMessageW(self.id, WM_KEY, 0, 0)
-        self.done.wait(3)
-        return self.key == key
+        self.key = key
+        return True
 
 
 def answer(method):
@@ -120,7 +119,6 @@ class Api:
         if not self._frozen:
             return
         self._frozen = False
-        self._keys.escape(False)
         self._stop()
         self._window.evaluate_js("leave()")
         self._window.hide()
@@ -155,7 +153,6 @@ class Api:
         self._window.show()
         user32.SetWindowPos(hwnd, -1, p["left"], p["top"], p["width"], p["height"], 0x0040)  # on top, show
         user32.SetForegroundWindow(hwnd)
-        self._keys.escape(True)
 
     @answer
     def read(self):
@@ -301,7 +298,7 @@ def main():
     if Path(sys.executable).stem.lower() == "pythonw":  # started without a console: keep the messages in a file
         sys.stdout = sys.stderr = open(HOME / "app.log", "w", encoding="utf-8", buffering=1)
     api = Api(store)
-    api._keys = Keys(store.settings()["key"], api._freeze, api._escape)
+    api._keys = Keys(store.settings()["key"], lambda: api._escape() if api._frozen else api._freeze())
     ui = Path(__file__).parent / "ui"
     start = webview.create_window(TITLE, str(ui / "start.html"), js_api=api, width=460, height=280, resizable=False)
     api._window = webview.create_window(f"{TITLE} (imagen)", str(ui / "index.html"), js_api=api, hidden=True,

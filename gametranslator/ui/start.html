@@ -10,7 +10,7 @@
 const $ = i => document.getElementById(i);
 async function state() {
   const s = await pywebview.api.start_state();
-  $('ready').textContent = s.key_ok ? `Listo. Presiona ${s.key} en el juego.` : `Otro programa usa ${s.key}. Ciérralo y abre esta aplicación otra vez.`;
+  $('ready').textContent = s.key_ok ? `Listo. Presiona ${s.key} en el juego.` : `No pude usar la tecla ${s.key}. Cierra esta aplicación y ábrela otra vez.`;
   $('ready').className = s.key_ok ? 'here' : 'warn';
   $('last').textContent = s.game ? `Último juego: ${s.game}. Palabras guardadas: ${s.words}.` : 'Todavía no hay juegos.';
 }
