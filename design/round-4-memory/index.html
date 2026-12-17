@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Story memory options</title>
+<meta name="claude:search" content="An interactive mock-up that compares three kinds of story memory for a French game lookup tool: automatic notes, notes the player writes, and recent lines only. The viewer selects words in a frozen fantasy game picture, sees how each memory changes the Spanish explanation, changes the button language, and turns over three kinds of flashcard. Also known as a game notebook or vocabulary card prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Alegreya:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1716);--ink:light-dark(#14211f,#eaf2ef);--soft:light-dark(#4d5f5b,#a9bcb6);--line:light-dark(#cfdad6,#2b3d39);--deep:#123f42;--red:#c8402b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #ff9d86;outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{padding-block:24px 18px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800}
+h2{font-size:26px;line-height:1.15;margin:0 0 4px}
+p{margin:0;max-width:68ch}
+.band{background:var(--deep);color:#f1f7f5;padding-block:16px 22px}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.pick button{border:2px solid #4b7c7d;background:none;border-radius:8px;min-height:48px;padding:8px 12px;text-align:left;line-height:1.2;font-weight:700}
+.pick button[aria-pressed=true],.lang button[aria-pressed=true]{background:#f1f7f5;color:#123f42;border-color:#f1f7f5}
+.pick small{display:block;font-size:15px;font-weight:500}
+.lang{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+#stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:12px;min-height:640px;padding:14px;overflow:hidden;border-radius:6px;background:#2f4a5c}
+#stage>svg{position:absolute;inset:0;width:100%;height:100%}
+#game{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+#ui{position:relative;color:#14211f}
+#hint{align-self:start;background:#0b2425e6;color:#fff;border-radius:6px;padding:8px 12px;font-size:16px}
+#talk{background:#1b1512f0;color:#f7ebdc;border:2px solid #b98d5f;border-radius:4px;padding:12px 18px 14px;font:500 clamp(20px,2.1vw,25px)/1.6 Alegreya,Georgia,serif}
+#talk b{display:block;font-size:17px;color:#f0b98c}
+.w{background:none;border:0;padding:1px 3px;margin-inline:2px;font:inherit;border-radius:3px;text-align:left;outline:1.5px solid #8fd6d0}
+.w:hover{background:#ffffff2e}.w.on{background:#f1f7f5;color:#14211f}
+.sheet{background:#fbfdfc;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;height:100%}
+.tabs{display:flex;gap:4px;border-bottom:1.5px solid #cfdad6}
+.tabs button{flex:1;background:none;border:0;border-bottom:4px solid transparent;min-height:44px;padding:4px;font-weight:700;font-size:16px;color:#4d5f5b}
+.tabs button[aria-pressed=true]{color:#123f42;border-color:#123f42}
+h3{margin:0;font:700 26px/1.2 Alegreya,Georgia,serif}h4{margin:0;font-size:18px;line-height:1.2}
+.dim{color:#4d5f5b;font-size:15px;line-height:1.35}
+.here{font-size:20px;line-height:1.3;font-weight:700}.why{font-size:16px;line-height:1.4}
+.why mark{background:#cfe9f5;color:#0b3a50;border-radius:3px;padding:0 3px}
+.part{border-top:1px solid #cfdad6;padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1.5px solid #4b7c7d;background:none;border-radius:6px;min-height:44px;padding:6px 14px;font-weight:700;font-size:16px}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.note{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;border-bottom:1px solid #cfdad6;padding-bottom:8px;align-items:center}
+.note b{font:700 19px/1.2 Alegreya,Georgia,serif}
+.x{background:none;border:0;min-width:44px;min-height:44px;font-size:15px;text-decoration:underline;color:#4d5f5b}
+textarea,input{width:100%;border:1.5px solid #4b7c7d;border-radius:6px;background:#fff;color:#14211f;padding:8px 10px;font-size:16px;min-height:44px}
+textarea{line-height:1.4;min-height:190px;resize:vertical}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-block:14px 30px}
+.three h4{font-size:19px;margin-bottom:2px}.three p{font-size:16px}
+.fl{display:flex;flex-direction:column;justify-content:space-between;gap:12px;width:100%;min-height:230px;margin-top:10px;padding:18px;border:0;border-radius:8px;background:var(--deep);color:#f1f7f5;text-align:center}
+.fl .q{font:700 23px/1.35 Alegreya,Georgia,serif;margin:auto 0}.fl u{text-decoration-color:#f0b98c;text-decoration-thickness:3px;text-underline-offset:4px}
+.fl .a{display:block;border-top:1px solid #4b7c7d;padding-top:10px;font-size:17px}.fl small{font-size:15px;color:#b9d2cd}
+main{padding-top:26px}
+footer{border-top:1px solid var(--line);padding-block:16px 32px;color:var(--soft);font-size:16px}
+@media(max-width:900px){#stage{grid-template-columns:minmax(0,1fr)}#game{min-height:290px}.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.pick small{display:none}#stage{padding:10px}}
+</style>
+</head>
+<body>
+<header class="wrap"><h1>What must the app remember?</h1><p>The guard says “elle” and does not say who she is. Choose A, B or C, and compare the answer. Then open the story tab.</p></header>
+<div class="band"><div class="wrap">
+<div class="pick" id="pick"></div>
+<div id="stage">
+<svg viewBox="0 0 1200 660" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22394a"/><stop offset="1" stop-color="#7d8f92"/></linearGradient></defs>
+<rect width="1200" height="660" fill="url(#sky)"/><circle cx="150" cy="130" r="46" fill="#dfe6df"/>
+<path d="M0 380Q180 250 340 350T700 300T1200 330V660H0Z" fill="#415b66"/>
+<path d="M470 520V150H640V520Z" fill="#2a3b42"/><path d="M590 150H640V520H590Z" fill="#1e2c32"/><path d="M455 155V105H490V125H520V105H555V125H590V105H625V125H655V155Z" fill="#33464d"/><path d="M535 215Q555 185 575 215V262H535Z" fill="#f2c27b"/>
+<path d="M555 105V40" stroke="#1b2327" stroke-width="5"/><path d="M557 42Q590 30 620 46V80Q590 70 557 84Z" fill="#c8402b"/>
+<path d="M0 480H1200V660H0Z" fill="#24363a"/><path d="M0 472H1200V490H0Z" fill="#4e6468"/>
+<path d="M230 500Q222 350 262 320Q272 300 296 300Q320 300 328 320Q368 350 358 500Z" fill="#7c2b22"/><path d="M310 304Q364 345 358 500H322Q330 370 310 304Z" fill="#571c17"/><circle cx="296" cy="282" r="26" fill="#d9a07c"/><path d="M268 284V262Q296 226 324 262V284L312 270H280Z" fill="#8b9a9c"/><path d="M392 510V190" stroke="#1b2327" stroke-width="7"/><path d="M392 150L408 200H376Z" fill="#dfe6e2"/>
+<rect width="1200" height="660" fill="#06201f" opacity=".35"/>
+</svg>
+<div id="game"><div id="hint"></div><div id="talk" lang="fr"></div></div>
+<div id="ui"></div>
+</div>
+<div class="lang"><b>Button language:</b><button class="btn" id="l-en" data-l="en">English</button><button class="btn" id="l-es" data-l="es">Español</button><button class="btn" id="l-fr" data-l="fr">Français</button></div>
+</div></div>
+<main class="wrap"><h2>Which Anki card do you want?</h2><p>Each saved word becomes one card. Select a card to turn it over.</p><div class="three" id="cards"></div></main>
+<footer><div class="wrap"><p>This is a mock-up. The game, the notes and the answers are samples. The score part of the panel stays as in round 3, and it is not shown again here.</p></div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const V={a:['A: Automatic notes','Recommended. You can correct them.'],b:['B: Your own notes','Claude knows only what you write.'],c:['C: Recent lines only','No notes. Nothing to manage.']};
+const X={en:['Word','Saved words','Story','Hear it','Hear the sentence','Save word','Saved','Ask about this phrase','The picture is frozen. Esc returns to the game.','Edit','Done','Remove'],
+es:['Palabra','Guardadas','Historia','Escuchar','Escuchar la frase','Guardar','Guardada','Pregunta sobre esta frase','La imagen está congelada. Esc vuelve al juego.','Editar','Listo','Quitar'],
+fr:['Mot','Mots gardés','Histoire','Écouter','Écouter la phrase','Garder','Gardé','Une question sur cette phrase','L’image est figée. Échap revient au jeu.','Modifier','Terminé','Retirer']};
+const N={en:['The app writes these notes from the lines that you freeze.','Claude reads only these notes and the sentence.','Claude reads the last lines that you froze. Older lines are lost.','Same list as in round 3.','There are no notes.'],
+es:['La aplicación escribe estas notas con las líneas que congelas.','Claude solo lee estas notas y la frase.','Claude lee las últimas líneas que congelaste. Las anteriores se pierden.','La misma lista de la ronda 3.','No hay notas.'],
+fr:['L’application écrit ces notes avec les lignes que tu figes.','Claude lit seulement ces notes et la phrase.','Claude lit les dernières lignes figées. Les plus anciennes sont perdues.','La même liste qu’au tour 3.','Il n’y a pas de notes.']};
+// French, dictionary, meaning, then the explanation with memory A, B and C
+const W={elle:['Elle t’attend','ella + te + esperar','ella te espera','«Elle» es <mark>Maëlle, la capitana de la guardia</mark>. La conociste en el puente.','Según <mark>tus notas</mark>, «elle» puede ser Maëlle, la capitana.','«Elle» es una mujer. Las últimas líneas no dicen quién es.'],
+tour:['à la tour','en + torre; vuelta; turno','en la torre','Es <mark>la torre del puente</mark>, donde trabaja Maëlle.','«La tour» es una torre. «Le tour» es una vuelta.','«La tour» es una torre. «Le tour» es una vuelta.'],
+parle:['Ne lui parle pas','no + le + hablar','no le hables','Aquí «lui» significa «a ella»: es <mark>Maëlle</mark>.','Aquí «lui» significa «a ella», por «elle». Puede ser Maëlle.','Aquí «lui» significa «a ella», por «elle». No se sabe quién es.'],
+peage:['du péage','de + peaje','del peaje','Es el dinero para cruzar el puente. <mark>Todavía no lo pagaste</mark>.','Es el dinero para cruzar.','Es el dinero para cruzar.']};
+const L=['Baisse la tête, étranger.','Le gardien en veut à tous ceux qui ne paient pas le péage.','Dix pièces d’or et l’épée est à toi. Marché conclu ?'];
+const F=[['Sentence card','Recommended. You learn the phrase inside its game line. It takes more time to read.','Elle t’attend à la tour. <u>Ne lui parle pas</u> du péage.','<b>no le hables</b><br>Ella te espera en la torre. No le hables del peaje.','fr'],['Phrase card','Fast to review. You lose the line that explains it.','Ne lui parle pas','<b>no le hables</b>','fr'],['Speaking card','You see Spanish and say French. It is the hardest card.','no le hables','<b lang="fr">Ne lui parle pas</b><br>Then you hear it.','es']];
+let S={v:'a',l:'en',sel:'elle',tab:'word',saved:[],edit:-1,flip:[false,false,false],mine:'Maëlle es la capitana de la guardia.\nEl guardián cobra el peaje.',notes:[['Maëlle','Capitana de la guardia. Te espera en la torre del puente.'],['Le gardien','Cobra el peaje. Les tiene rencor a los que no pagan.'],['Le marchand','Te vendió la espada por diez monedas de oro.'],['Tu historia','Quieres cruzar el puente. Todavía no pagaste el peaje.']]},au;
+const play=f=>{au?.pause();au=new Audio(f+'.mp3');au.play().catch(()=>{})};
+function story(){const n=N[S.l],x=X[S.l];
+if(S.v==='a')return `<div class="dim">${n[0]}</div>`+(S.notes.map((a,i)=>`<div class="note"><b lang="fr">${a[0]}</b><span><button class="x" id="ed${i}" data-ed="${i}">${S.edit===i?x[10]:x[9]}</button> <button class="x" id="rm${i}" data-rm="${i}">${x[11]}</button></span><div class="why" lang="es" style="grid-column:1/-1">${S.edit===i?`<input id="nt" aria-label="${a[0]}" value="${esc(a[1])}">`:esc(a[1])}</div></div>`).join('')||`<p>${n[4]}</p>`);
+if(S.v==='b')return `<div class="dim">${n[1]}</div><textarea id="mine" lang="es" aria-label="${x[2]}">${esc(S.mine)}</textarea>`;
+return `<div class="dim">${n[2]}</div>${L.map(t=>`<div class="why part" lang="fr">${t}</div>`).join('')}`}
+function word(){const w=W[S.sel],x=X[S.l];return `<div><h3 lang="fr">${w[0]}</h3><div class="dim" lang="es">${w[1]}</div></div><div lang="es"><div class="here">${w[2]}</div><div class="why">${w['abc'.indexOf(S.v)+3]}</div></div><div class="part" style="gap:2px"><div class="why" lang="fr">Elle t’attend à la tour. Ne lui parle pas du péage.</div><div class="dim" lang="es">Ella te espera en la torre. No le hables del peaje.</div></div><div class="part"><div class="row"><button class="btn" id="hear">${x[3]}</button><button class="btn" id="hearall">${x[4]}</button></div></div><div class="part"><input id="ask" aria-label="${x[7]}" placeholder="${x[7]}"><div class="row"><button class="btn" id="save">${x[S.saved.includes(S.sel)?6:5]}</button></div></div>`}
+function draw(){const f=document.activeElement?.id,x=X[S.l];
+$('pick').innerHTML=Object.keys(V).map(k=>`<button id="v-${k}" data-v="${k}" aria-pressed="${k===S.v}">${V[k][0]}<small>${V[k][1]}</small></button>`).join('');
+for(const k in X)$('l-'+k).setAttribute('aria-pressed',k===S.l);
+$('hint').textContent=x[8];
+$('talk').innerHTML='<b>Le garde</b>'+Object.keys(W).map(k=>`<button class="w${S.sel===k?' on':''}" id="w-${k}" data-w="${k}">${W[k][0]}${k==='tour'||k==='peage'?'.':''}</button>`).join(' ');
+$('ui').lang=S.l;$('ui').innerHTML=`<div class="sheet"><div class="tabs">${['word','list','story'].map((k,i)=>`<button id="t-${k}" data-tab="${k}" aria-pressed="${S.tab===k}">${x[i]}</button>`).join('')}</div>${S.tab==='word'?word():S.tab==='story'?story():`<div class="dim">${N[S.l][3]}</div>`+S.saved.map(k=>`<div class="note"><b lang="fr">${W[k][0]}</b><span></span><span class="dim" lang="es">${W[k][2]}</span></div>`).join('')}</div>`;
+$('cards').innerHTML=F.map((c,i)=>`<div><h4>${c[0]}</h4><p>${c[1]}</p><button class="fl" id="f${i}" data-f="${i}" aria-expanded="${S.flip[i]}"><span class="q" lang="${c[4]}">${c[2]}</span>${S.flip[i]?`<span class="a" lang="es">${c[3]}</span>`:'<small>Show the answer</small>'}</button></div>`).join('');
+if(f&&f!==document.activeElement?.id)$(f)?.focus({preventScroll:true})}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.v){S.v=d.v;S.edit=-1}else if(d.l)S.l=d.l;else if(d.w){S.sel=d.w;S.tab='word'}else if(d.tab)S.tab=d.tab;
+else if(d.ed)S.edit=S.edit===+d.ed?-1:+d.ed;else if(d.rm){S.notes.splice(+d.rm,1);S.edit=-1}
+else if(d.f){S.flip[d.f]=!S.flip[d.f];if(S.flip[d.f])play('parle')}
+else if(b.id==='hear')return play(S.sel);else if(b.id==='hearall')return play('phrase');
+else if(b.id==='save')S.saved=S.saved.includes(S.sel)?S.saved.filter(k=>k!==S.sel):[...S.saved,S.sel];
+draw();if(d.ed&&S.edit>=0)$('nt').focus()});
+document.addEventListener('input',e=>{if(e.target.id==='mine')S.mine=e.target.value;if(e.target.id==='nt')S.notes[S.edit][1]=e.target.value});
+const hot=window.claude?.hot,start=d=>{if(d?.v)S=d;draw()};
+hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
