@@ -1,0 +1,11 @@
+[project]
+name = "gametranslator"
+version = "0.1.0"
+description = "Freezes a French game screen, explains words in Spanish, speaks them and scores your pronunciation"
+requires-python = "==3.12.*"
+dependencies = [
+    "mss",
+    "pillow",
+    "rapidocr>=3.10",
+    "onnxruntime",
+]
