@@ -19,6 +19,7 @@ dependencies = [
     "transformers>=5.27.1",
     "faster-whisper>=1.2.1",
     "av<16",
+    "pycaw>=20260927",
 ]
 
 [tool.uv]

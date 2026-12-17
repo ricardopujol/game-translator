@@ -21,7 +21,7 @@ create table if not exists story (id integer primary key, game integer, text tex
 create table if not exists settings (key text primary key, value text);
 create table if not exists cache (key text primary key, value text);
 """
-DEFAULTS = {"key": "F8", "voice": "Denise", "mic": True, "device": ""}
+DEFAULTS = {"key": "F8", "voice": "Denise", "mic": True, "device": "", "mute": True, "pause": True}
 
 
 class Store:

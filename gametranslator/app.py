@@ -6,6 +6,7 @@ import hashlib
 import io
 import sys
 import threading
+import time
 import traceback
 from ctypes import wintypes
 from pathlib import Path
@@ -16,7 +17,7 @@ user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))  # true pixels on each
 
 import webview  # noqa: E402
 
-from . import brain, screen, words  # noqa: E402
+from . import brain, hold, screen, words  # noqa: E402
 from .store import HOME, Store  # noqa: E402
 
 user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND] + [ctypes.c_int] * 4 + [wintypes.UINT]
@@ -102,10 +103,15 @@ class Api:
                 exe = f"{exe} {title}"
             self._img, self._place = screen.grab()
             self._game = self._store.game(exe or "desconocido", title)
+            pid = wintypes.DWORD()
+            user32.GetWindowThreadProcessId(self._back, ctypes.byref(pid))
+            settings = self._store.settings()
+            hold.hold(pid.value, settings["mute"], settings["pause"])  # after the picture, before our window
             self._blocks, self._frozen = [], True
             self._window.evaluate_js("freeze()")
         except Exception:
             self._frozen = False
+            hold.release()
             traceback.print_exc()
         finally:
             self._busy.release()
@@ -118,7 +124,9 @@ class Api:
         self._stop()
         self._window.evaluate_js("leave()")
         self._window.hide()
+        hold.release()
         if self._back:
+            time.sleep(0.15)  # a game that was paused needs a moment to handle the focus change
             if user32.IsIconic(self._back):  # some full-screen games minimize when they lose the focus
                 user32.ShowWindow(self._back, 9)  # restore
             user32.SetForegroundWindow(self._back)
@@ -180,6 +188,15 @@ class Api:
         self._window.evaluate_js(f"S.frame.new_lines = {self._store.new_lines(self._game['id'])}")
         # the dictionary line must fit the full expression, not only the word that he selected
         return found | {"dict": words.lookup(found["phrase"])}
+
+    @answer
+    def to_french(self, text):
+        key = "fr\0" + " ".join(text.lower().split())
+        found = self._store.cached(key)
+        if not found:
+            found = brain.to_french(text.strip()[:200], self._game["title"])
+            self._store.keep(key, found)
+        return found
 
     @answer
     def ask(self, question, phrase, sentence):
@@ -280,6 +297,7 @@ class Api:
 
 def main():
     store = Store()
+    hold.release_old()
     if Path(sys.executable).stem.lower() == "pythonw":  # started without a console: keep the messages in a file
         sys.stdout = sys.stderr = open(HOME / "app.log", "w", encoding="utf-8", buffering=1)
     api = Api(store)
@@ -289,6 +307,7 @@ def main():
     api._window = webview.create_window(f"{TITLE} (imagen)", str(ui / "index.html"), js_api=api, hidden=True,
                                         frameless=True, easy_drag=False, on_top=True, background_color="#06201f")
     start.events.closed += api._window.destroy
+    start.events.closed += hold.release
 
     def warm():  # load the slow parts now, so the first F8 is fast
         screen.warm_up()

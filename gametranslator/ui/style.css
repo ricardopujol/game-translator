@@ -21,13 +21,16 @@ p{margin:0}
 .w:focus-visible{outline:3px solid #ff9d86}
 #hint{position:fixed;left:14px;top:14px;background:#0b2425e6;color:#fff;border-radius:6px;padding:8px 12px;font-size:16px;pointer-events:none}
 kbd{font:700 15px/1 "Alegreya Sans",sans-serif;border:1.5px solid currentColor;border-radius:4px;padding:1px 6px}
-#panel{position:fixed;right:14px;top:14px;bottom:14px;width:410px;background:#fbfdfc;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+#panel{position:fixed;right:14px;top:14px;max-height:calc(100% - 28px);width:410px;background:#fbfdfc;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.es{display:flex;gap:6px;flex:none}.es input{flex:1;min-width:0}
+#esout{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;flex:none;padding-bottom:6px;border-bottom:1.5px solid #cfdad6}
+#esout:empty{display:none}#esout b{font:700 21px/1.25 Alegreya,Georgia,serif;user-select:text}#esout .dim{flex-basis:100%;order:3}
 #panel.left{right:auto;left:14px}
 .left~#hint,#hint.right{left:auto;right:14px}
 .tabs{display:flex;gap:4px;border-bottom:1.5px solid #cfdad6;flex:none}
 .tabs button{flex:1;background:none;border:0;border-bottom:4px solid transparent;min-height:44px;padding:4px;font-weight:700;font-size:16px;color:#4d5f5b}
 .tabs button[aria-pressed=true]{color:var(--deep);border-color:var(--deep)}
-#body{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px 4px 2px 2px;user-select:text}
+#body{flex:0 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px 4px 2px 2px;user-select:text}
 #body>*{flex:none}
 h3{margin:0;font:700 26px/1.2 Alegreya,Georgia,serif}h4{margin:0;font-size:18px;line-height:1.2}
 .dim{color:#4d5f5b;font-size:15px;line-height:1.35}

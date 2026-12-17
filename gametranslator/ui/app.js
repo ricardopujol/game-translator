@@ -160,7 +160,7 @@ function storyTab() {
   const rec = S.rec === 'talk', wait = S.rec === 'wait';
   return `<div><h4>¿Qué pasó en el juego?</h4><div class="dim">Cuéntalo en francés, con tus palabras.</div></div>${S.note ? `<div class="warn">${esc(S.note)}</div>` : ''}<textarea id="text" lang="fr" spellcheck="false" aria-label="Tu historia en francés">${esc(draft)}</textarea><div class="row">${btn('talk', rec ? 'Parar' : 'Hablar', rec ? 'on' : '', !settings.mic || wait)}${btn('fix', 'Corregir', 'go', rec || wait)}</div><div class="dim">${rec ? 'Te escucho. Presiona «Parar» cuando termines.' : wait ? 'Escribo lo que dijiste…' : 'Si hablas, revisa el texto antes de corregir.'}</div>` + known;
 }
-const setsTab = () => `<label for="key">Tecla para congelar</label><select id="key">${['F6', 'F7', 'F8', 'F9', 'F10'].map(k => `<option${k === settings.key ? ' selected' : ''}>${k}</option>`).join('')}</select><label for="voice">Voz francesa</label><select id="voice">${['Denise', 'Henri'].map(k => `<option${k === settings.voice ? ' selected' : ''}>${k}</option>`).join('')}</select><label for="remind">Líneas nuevas antes del aviso de historia</label><input type="number" id="remind" min="0" max="99" value="${S.frame.remind}"><div class="dim">Solo para ${esc(S.frame.title)}. Con 0 no hay aviso.</div><label class="ck" for="mic"><input type="checkbox" id="mic"${settings.mic ? ' checked' : ''}>Usar el micrófono</label><label for="device">Micrófono</label><select id="device"${settings.mic ? '' : ' disabled'}><option value="">${esc(mics ? `El de Windows: ${mics.default}` : 'El de Windows')}</option>${(mics ? mics.names : settings.device ? [settings.device] : []).map(k => `<option${k === settings.device ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select><div class="dim">El sonido del micrófono no sale de tu computador.</div>${S.note ? `<div class="warn">${esc(S.note)}</div>` : ''}`;
+const setsTab = () => `<label for="key">Tecla para congelar</label><select id="key">${['F6', 'F7', 'F8', 'F9', 'F10'].map(k => `<option${k === settings.key ? ' selected' : ''}>${k}</option>`).join('')}</select><label for="voice">Voz francesa</label><select id="voice">${['Denise', 'Henri'].map(k => `<option${k === settings.voice ? ' selected' : ''}>${k}</option>`).join('')}</select><label for="remind">Líneas nuevas antes del aviso de historia</label><input type="number" id="remind" min="0" max="99" value="${S.frame.remind}"><div class="dim">Solo para ${esc(S.frame.title)}. Con 0 no hay aviso.</div><label class="ck" for="mute"><input type="checkbox" id="mute"${settings.mute ? ' checked' : ''}>Silenciar el juego con ${esc(settings.key)}</label><label class="ck" for="pause"><input type="checkbox" id="pause"${settings.pause ? ' checked' : ''}>Pausar el juego con ${esc(settings.key)}</label><div class="dim">Pausar detiene todo el programa del juego. No lo uses en juegos en línea.</div><label class="ck" for="mic"><input type="checkbox" id="mic"${settings.mic ? ' checked' : ''}>Usar el micrófono</label><label for="device">Micrófono</label><select id="device"${settings.mic ? '' : ' disabled'}><option value="">${esc(mics ? `El de Windows: ${mics.default}` : 'El de Windows')}</option>${(mics ? mics.names : settings.device ? [settings.device] : []).map(k => `<option${k === settings.device ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select><div class="dim">El sonido del micrófono no sale de tu computador.</div>${S.note ? `<div class="warn">${esc(S.note)}</div>` : ''}`;
 
 function draw() {
   const id = document.activeElement?.id, top = $('body').scrollTop, ask = $('askt')?.value;
@@ -172,6 +172,17 @@ function draw() {
 }
 
 // ---- actions ----
+let esFr = '';
+async function toFrench() {          // the Spanish field at the top, for writing the story
+  const text = $('est').value.trim(), out = $('esout');
+  if (!text) return;
+  out.innerHTML = '<span class="dim">Claude traduce…</span>';
+  try {
+    const r = await call('to_french', text);
+    esFr = r.fr;
+    out.innerHTML = `<b>${esc(r.fr)}</b>${btn('hearfr', 'Escuchar')}${r.note ? `<span class="dim" lang="es">${esc(r.note)}</span>` : ''}`;
+  } catch (x) { out.innerHTML = `<div class="warn" lang="es">${x.limit ? 'Llegaste al límite de Claude.' : `Claude no respondió: ${esc(x.message)}`}</div>`; }
+}
 async function play(text) {
   audio?.pause();
   try { const src = await call('voice', text); audio = new Audio(src); await audio.play(); }
@@ -238,6 +249,7 @@ document.addEventListener('click', async e => {
   else if (d.open) open(+d.open);
   else if (d.del) { words = await call('remove_word', +d.del); draw(); }
   else if (d.forget) { story = await call('forget', +d.forget); draw(); }
+  else if (id === 'hearfr') play(esFr);
   else if (id === 'hear') play(S.w.phrase);
   else if (id === 'hearall') play(S.w.sentence);
   else if (id === 'say') say();
@@ -253,7 +265,7 @@ document.addEventListener('click', async e => {
     story = r.story; S.frame.new_lines = r.new_lines; check = null; draft = ''; draw();
   }
 });
-document.addEventListener('submit', e => { e.preventDefault(); const q = $('askt').value.trim(); $('askt').value = ''; if (q) ask(q); });
+document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'esf') return toFrench(); const q = $('askt').value.trim(); $('askt').value = ''; if (q) ask(q); });
 document.addEventListener('input', e => {
   if (e.target.id === 'text') draft = e.target.value;
   if (e.target.id === 'find') { find = e.target.value; $('rows').innerHTML = rows(); }
@@ -261,7 +273,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.id === 'remind') S.frame.remind = await call('set_remind', Math.max(0, Math.min(99, Math.round(+t.value) || 0)));
-  else if (['key', 'voice', 'mic', 'device'].includes(t.id)) {
+  else if (['key', 'voice', 'mic', 'device', 'mute', 'pause'].includes(t.id)) {
     S.note = '';
     try { settings = await call('set', t.id, t.type === 'checkbox' ? t.checked : t.value); } catch (x) { S.note = x.message; }
   } else return;
