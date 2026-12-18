@@ -176,7 +176,7 @@ class Api:
     @answer
     def explain(self, sentence, chosen, exact):
         title, told, lines = self._scene()
-        key = hashlib.sha1("\0".join([sentence, chosen, str(exact), told]).encode()).hexdigest()
+        key = hashlib.sha1("\0".join(["root", sentence, chosen, str(exact), told]).encode()).hexdigest()
         found = self._store.cached(key)
         if not found:
             found = brain.explain(sentence, chosen, title, told, lines, exact)

@@ -139,7 +139,7 @@ function wordTab() {
     black: '<p class="warn">La imagen está negra. Pon el juego en modo ventana sin bordes.</p>',
   })[S.state] + nudge();
   return `<div><h3 lang="fr">${esc(w.phrase)}</h3><div class="dim">${esc(w.dict)}</div></div>` +
-    (w.busy ? '<div class="dim">Claude lee la frase…</div>' : w.error ? errorLine(w.error, w.limit) : `<div><div class="here">${esc(w.here)}</div><div class="why">${esc(w.why)}</div></div>`) +
+    (w.busy ? '<div class="dim">Claude lee la frase…</div>' : w.error ? errorLine(w.error, w.limit) : `<div><div class="here">${esc(w.here)}</div><div class="why">${esc(w.why)}</div>${w.root ? `<div class="dim root">Raíz: ${esc(w.root)}</div>` : ''}</div>`) +
     (w.sentence ? `<div class="part" style="gap:2px"><div class="why" lang="fr">${esc(w.sentence)}</div><div class="dim">${esc(w.sentence_es)}</div></div>` : '') +
     part(speakPart(w)) + (w.busy ? '' : part(askPart(w)) + part(`<div class="row">${btn('save', saved(w) ? 'Guardada' : 'Guardar', saved(w) ? 'on' : '')}</div>`)) + (w.busy ? '' : nudge());
 }

@@ -35,6 +35,7 @@ kbd{font:700 15px/1 "Alegreya Sans",sans-serif;border:1.5px solid currentColor;b
 h3{margin:0;font:700 26px/1.2 Alegreya,Georgia,serif}h4{margin:0;font-size:18px;line-height:1.2}
 .dim{color:#4d5f5b;font-size:15px;line-height:1.35}
 .here{font-size:20px;line-height:1.3;font-weight:700}
+.root{margin-top:6px;font-size:14px}
 .why{font-size:16px;line-height:1.4}
 .warn{font-size:15px;line-height:1.35;color:#9a2a18;font-weight:700}
 .part{border-top:1px solid #cfdad6;padding-top:10px;display:flex;flex-direction:column;gap:8px}

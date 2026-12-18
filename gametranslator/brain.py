@@ -84,8 +84,8 @@ Frase: {sentence}
 Elegido: {chosen}
 
 Responde solo con JSON:
-{{"sentence": "la frase, solo con los errores de lectura corregidos", "read": "lo explicado, copiado tal cual de la frase recibida", "phrase": "lo explicado, con la lectura corregida", "here": "solo la traducción aquí, máximo 6 palabras, sin paréntesis", "why": "por qué significa eso, o quién es, máximo 30 palabras", "sentence_es": "traducción natural de la frase"}}""")
-    out = {k: str(answer.get(k) or "").strip() for k in ("sentence", "read", "phrase", "here", "why", "sentence_es")}
+{{"sentence": "la frase, solo con los errores de lectura corregidos", "read": "lo explicado, copiado tal cual de la frase recibida", "phrase": "lo explicado, con la lectura corregida", "here": "solo la traducción aquí, máximo 6 palabras, sin paréntesis", "why": "por qué significa eso, o quién es, máximo 30 palabras", "sentence_es": "traducción natural de la frase", "root": "si comparte raíz con una palabra española o inglesa, el origen y esas palabras, máximo 25 palabras; vacío si no hay una relación clara o si no estás seguro"}}""")
+    out = {k: str(answer.get(k) or "").strip() for k in ("sentence", "read", "phrase", "here", "why", "sentence_es", "root")}
     if not out["here"]:
         raise BrainError("Claude respondió sin significado.")
     if not _near(out["sentence"], sentence):  # a repair changes letters, never the line
