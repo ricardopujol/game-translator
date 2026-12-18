@@ -1,4 +1,4 @@
-"""Claude, through Ricardo's own plan: explain a word, answer a question, correct the French story."""
+"""Claude, through the user's own Claude Code login: explain a word, answer a question, correct the French story."""
 import json
 import re
 import shutil

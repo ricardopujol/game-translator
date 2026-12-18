@@ -1,7 +1,16 @@
 documentation/
 .env
+.env.*
+!.env.example
 .claude-custom/
 .venv/
 node_modules/
 __pycache__/
+*.pyc
 *.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+*.log
+*.db

@@ -14,13 +14,13 @@ def sentence_of(text, word):
     return sentence(block, [w["text"] for w in block].index(word))
 
 
-HADES = "Bonjour, Père. Le pillage s'est très bien passé, c'est gentil de t'en inquiéter. J'y retourne donc de ce pas, si tu veux bien m'excuser."
-assert sentence_of(HADES, "Père.") == "Bonjour, Père."
-assert sentence_of(HADES, "gentil") == "Le pillage s'est très bien passé, c'est gentil de t'en inquiéter."
-assert sentence_of(HADES, "pas,") == "J'y retourne donc de ce pas, si tu veux bien m'excuser."
+LINE = "Bonjour, Capitaine. Le voyage s'est très bien passé, merci de t'en soucier. Je repars donc tout de suite, si tu veux bien m'excuser."
+assert sentence_of(LINE, "Capitaine.") == "Bonjour, Capitaine."
+assert sentence_of(LINE, "merci") == "Le voyage s'est très bien passé, merci de t'en soucier."
+assert sentence_of(LINE, "suite,") == "Je repars donc tout de suite, si tu veux bien m'excuser."
 assert sentence_of("« Marché conclu ! » Il part.", "conclu") == "« Marché conclu ! »"
 assert sentence_of("M. Durand arrive. Il parle.", "Durand") == "M. Durand arrive."
-assert sentence_of("« Aki, se présente-t- elle avec un sourire.", "Aki,") == "« Aki, se présente-t-elle avec un sourire."
+assert sentence_of("« Léa, se présente-t- elle avec un sourire.", "Léa,") == "« Léa, se présente-t-elle avec un sourire."
 assert sentence_of("Une grande aven- ture commence.", "Une") == "Une grande aventure commence."
 assert sentence_of("sans point", "sans") == "sans point"
 
@@ -40,8 +40,8 @@ assert compare("C'est bon.", "C'est bon.")["count"] == 0
 
 # storage: the reminder counts new lines since the last story text, also after that text is removed
 store = Store(":memory:")
-game = store.game("hades.exe", "Hades")["id"]
-assert store.game("hades.exe", "Hades")["remind"] == 5
+game = store.game("game.exe", "Some Game")["id"]
+assert store.game("game.exe", "Some Game")["remind"] == 5
 for line in ("un", "deux", "deux"):
     store.add_line(game, line)
 assert store.new_lines(game) == 2 and store.recent_lines(game) == ["un", "deux"]
