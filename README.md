@@ -48,7 +48,7 @@ F8 grabs the screen with `mss`, and RapidOCR reads the French on the graphics ca
 
 When you click a word, the sentence, the word and the last lines you looked at go to Claude Sonnet through `claude -p`. A local FreeDict dictionary shows a plain meaning next to it, and it still answers when Claude can't.
 
-The French voice is one of Microsoft's online voices through `edge-tts`, or Kokoro if you'd rather keep it local. To score you, a French phoneme model (`Cnam-LMSSC/wav2vec2-french-phonemizer`) compares the sounds you made with the ones you should have made, and tells you in Spanish what to fix.
+The French voice is one of two Microsoft online voices through `edge-tts`, Denise or Henri, which you pick in Ajustes. If the online voice fails, the app falls back to Kokoro on its own, running locally. To score you, a French phoneme model (`Cnam-LMSSC/wav2vec2-french-phonemizer`) compares the sounds you made with the ones you should have made, and tells you in Spanish what to fix.
 
 In the story journal you tell what happened in French, typed or spoken (faster-whisper on the processor), and Claude corrects it with a short reason for each fix.
 
@@ -58,7 +58,7 @@ The `design/` folder has the five mock-ups I made before building it, and `probe
 
 ## Privacy
 
-The microphone sound stays on your computer. The text you look up and your story go to Claude. Each phrase you play with a Microsoft voice goes to Microsoft's voice service.
+The microphone sound stays on your computer. The text you look up and your story go to Claude. Each phrase you play goes to Microsoft's voice service. When you score your pronunciation, the phrase also goes to Microsoft once for each of the two voices, so the app can compare you with both. The app keeps every sound it gets, so a phrase goes out only the first time.
 
 ## Limits
 
