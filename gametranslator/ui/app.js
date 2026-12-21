@@ -18,7 +18,7 @@ let story = [];      // saved story of this game
 let draft = '';      // unsent story text, kept between freezes
 let check = null;    // the correction on screen
 let settings = {}, mics = null;
-let audio, find = '';
+let audio, find = '', slow = false;   // shortcut: "Lento" resets when the app restarts, save it in settings if he wants it kept
 
 const fresh = () => ({ tab: 'word', state: 'read', blocks: [], sel: null, w: null, turn: (S.turn || 0) + 1, rec: '', note: '' });
 
@@ -117,7 +117,7 @@ const errorLine = (e, limit) => `<div class="warn">${limit ? 'Llegaste al límit
 
 function speakPart(w) {
   const r = w.score, rec = S.rec === 'say';
-  return `<div class="row">${btn('hear', 'Escuchar')}${btn('hearall', 'Escuchar la frase')}${btn('say', rec ? 'Parar' : r ? 'Decirlo otra vez' : 'Decirlo', 'go', !settings.mic || S.rec === 'wait')}</div>` +
+  return `<div class="row">${btn('hear', 'Escuchar')}${btn('hearall', 'Escuchar la frase')}${btn('slow', 'Lento', slow ? 'on' : '')}${btn('say', rec ? 'Parar' : r ? 'Decirlo otra vez' : 'Decirlo', 'go', !settings.mic || S.rec === 'wait')}</div>` +
     (rec ? '<div class="dim">Te escucho. Di la frase.</div>' : S.rec === 'wait' ? '<div class="dim">Reviso tu pronunciación…</div>' :
       S.note ? `<div class="warn">${esc(S.note)}</div>` :
       !settings.mic ? '<div class="dim">El micrófono está apagado en Ajustes.</div>' :
@@ -185,7 +185,7 @@ async function toFrench() {          // the Spanish field at the top, for writin
 }
 async function play(text) {
   audio?.pause();
-  try { const src = await call('voice', text); audio = new Audio(src); await audio.play(); }
+  try { const src = await call('voice', text); audio = new Audio(src); audio.playbackRate = slow ? 0.7 : 1; await audio.play(); }
   catch (e) { if (e.name !== 'AbortError') { S.note = `No pude leer la frase: ${e.message}`; draw(); } }
 }
 async function ask(q) {
@@ -252,6 +252,7 @@ document.addEventListener('click', async e => {
   else if (id === 'hearfr') play(esFr);
   else if (id === 'hear') play(S.w.phrase);
   else if (id === 'hearall') play(S.w.sentence);
+  else if (id === 'slow') { slow = !slow; if (audio) audio.playbackRate = slow ? 0.7 : 1; draw(); }
   else if (id === 'say') say();
   else if (id === 'ex') ask('Dame otro ejemplo con esta expresión.');
   else if (id === 'formal') ask('¿Es formal o informal? ¿Cuándo se usa?');
