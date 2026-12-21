@@ -67,7 +67,8 @@ def record(until_silence=True, device=""):
                     spoke, quiet = True, 0
                 else:
                     quiet += 1
-            if until_silence and (spoke and quiet > 18 or not spoke and time.monotonic() - start > 7):
+            # 2.5 s of quiet, because he speaks slowly; "Parar" stops it sooner
+            if until_silence and (spoke and quiet > 50 or not spoke and time.monotonic() - start > 7):
                 break
     sound = np.concatenate(chunks) if chunks else np.zeros(1, np.float32)
     if not spoke:
